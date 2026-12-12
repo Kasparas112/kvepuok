@@ -162,7 +162,7 @@ textarea{min-height:110px;resize:vertical}
 .overlay[hidden],[hidden]{display:none!important}
 #sos{background:radial-gradient(circle at 50% 30%,#1b5f8a,#0a2440 60%,#06142a);color:#eaf4fb}
 #sos .card{background:#ffffff14;box-shadow:none;color:#eaf4fb}
-#sos .muted{color:#b9d3e6}
+#sos .muted,#sos .kick{color:#b9d3e6}
 #sos .x{color:#eaf4fb}
 .breath{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:10px auto 6px}
 .breath svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -409,7 +409,7 @@ details summary{cursor:pointer;font-weight:800;padding:10px 0}
     <p class="muted" style="margin:0 0 12px">Dauguma norų praeina per 3–5 minutes. Liko <b id="tleft">5:00</b>.</p>
     <div class="tabs" role="tablist" id="sosTabs">
       <button role="tab" data-tab="breath" aria-selected="true">Kvėpuok</button>
-      <button role="tab" data-tab="surf" aria-selected="false">Surfink</button>
+      <button role="tab" data-tab="surf" aria-selected="false">Stebėk norą</button>
       <button role="tab" data-tab="pop" aria-selected="false">Burbulai</button>
     </div>
     <div id="sp-breath" role="tabpanel">
@@ -420,7 +420,7 @@ details summary{cursor:pointer;font-weight:800;padding:10px 0}
       </div>
     </div>
     <div id="sp-surf" role="tabpanel" hidden>
-      <div class="card surf"><div class="dots" id="surfDots"></div><p class="kick" id="surfN" style="margin-top:12px"></p><h3 id="surfH"></h3><p id="surfP"></p>
+      <p class="muted">Užuot kovojęs su noru, 5 žingsniais jį stebėk: pastebėk, kur jį jauti, ir leisk jam atslūgti kaip bangai. Taip noras praeina lengviau.</p><div class="card surf"><div class="dots" id="surfDots"></div><p class="kick" id="surfN" style="margin-top:12px"></p><h3 id="surfH"></h3><p id="surfP"></p>
         <div class="row"><button class="btn alt" id="surfB" type="button">Atgal</button><button class="btn hot" id="surfF" type="button">Toliau</button></div></div>
     </div>
     <div id="sp-pop" role="tabpanel" hidden>
@@ -520,7 +520,7 @@ const MS=[
   [D,'1 d.','1 para','Pirmoji para įveikta.','',[['🧠','Abstinencija pirmomis dienomis gali stiprėti – tai ženklas, kad organizmas pratinasi gyventi be nikotino (NHS).'],['😴','Miegas gali būti neramesnis nei įprastai. Tai laikina (NHS).']],'Šiandien venk situacijų, kurios labiausiai siejasi su rūkymu.'],
   [2*D,'2 d.','2 paros','Anglies monoksidas pasišalina, plaučiai pradeda valytis, gerėja skonis ir uoslė.','cig',[['🫁','Plaučiai ima šalinti gleives ir kitas rūkymo atliekas. Kosulys gali laikinai sustiprėti – tai valymosi ženklas (NHS).'],['👃','Skonis ir uoslė pradeda gerėti (NHS).']],'Gerk daugiau vandens – jis padeda atkosėti gleives.'],
   [2*D,'2 d.','2 paros','Nikotinas toliau šalinasi, abstinencija gali būti stipri.','nc',[['🧠','Dirglumas, nerimas ir sunkumas susikaupti dažniausi pirmomis dienomis (NHS).']],'Pasakyk artimiesiems, kad meti, ir paprašyk kantrybės.'],
-  [3*D,'3 d.','3 dienos','Nikotinas beveik pasišalino. Abstinencija dažnai stipriausia būtent dabar, toliau lengvės.','',[['🧠','Fiziniai abstinencijos simptomai paprastai stipriausi pirmosiomis dienomis (NHS).'],['🫁','Rūkiusiems cigaretes: bronchai atsipalaiduoja, kvėpuoti lengviau, daugėja energijos (NHS).']],'Sunkiausia akimirka? Atsidaryk SOS – ten rasi kvėpavimą, „surfink norą“ ir burbulus.'],
+  [3*D,'3 d.','3 dienos','Nikotinas beveik pasišalino. Abstinencija dažnai stipriausia būtent dabar, toliau lengvės.','',[['🧠','Fiziniai abstinencijos simptomai paprastai stipriausi pirmosiomis dienomis (NHS).'],['🫁','Rūkiusiems cigaretes: bronchai atsipalaiduoja, kvėpuoti lengviau, daugėja energijos (NHS).']],'Sunkiausia akimirka? Atsidaryk SOS – ten rasi kvėpavimą, norą stebėjimo pratimą ir burbulus.'],
   [5*D,'5 d.','5 dienos','Sunkiausios dienos daugeliui jau praeina.','',[['🧠','Abstinencijos simptomai paprastai stipriausi pirmąją savaitę, po to ima silpnėti (NHS).'],['😴','Jei sunku užmigti, tai laikina – miegas paprastai normalizuojasi per kelias savaites (NHS).']],'Vakare pasivaikščiok – fizinis aktyvumas padeda ir užmigti, ir atsilaikyti norui.'],
   [7*D,'1 sav.','1 savaitė','Norai retėja ir trumpėja.','',[['🧠','Savaitė be nikotino – svarbus etapas, abstinencija daugeliui jau silpnesnė (NHS).'],['👃','Rūkiusiems cigaretes: skonis ir uoslė pastebimai geresni (NHS).']],'Atšvęsk: nusipirk sau ką nors iš sutaupytų pinigų.'],
   [10*D,'10 d.','10 dienų','Gali padidėti apetitas.','',[['🍎','Metus rūkyti dažnai padidėja apetitas – tai įprasta (NHS).']],'Turėk po ranka sveikų užkandžių: vaisių, daržovių, riešutų.'],
@@ -578,7 +578,7 @@ const SURF=[
   ['Pastebėk','Nuleisk akis ir tyliai pasakyk sau: „Man dabar užėjo noras rūkyti.“ Tu jo nevykdai – tik stebi.'],
   ['Surask jį kūne','Kur jauti norą? Krūtinėje, gerklėje, burnoje, rankose? Koks jis – spaudžiantis, kutenantis, neramus?'],
   ['Kvėpuok į jį','Lėtai įkvėpk ir įsivaizduok, kad kvėpavimas pasiekia tą vietą. Iškvėpdamas leisk jai bent truputį atsipalaiduoti.'],
-  ['Stebėk bangą','Noras kaip banga: kyla, pasiekia viršūnę ir slūgsta. Tu ant banglentės – nereikia su ja kovoti, tik išsilaikyti.'],
+  ['Stebėk bangą','Noras kaip banga: kyla, pasiekia viršūnę ir slūgsta. Nereikia su ja kovoti – tik stebėk ir leisk jai praeiti.'],
   ['Įvertink','Kiek stiprus noras dabar, palyginti su pradžia? Dažniausiai jau silpnesnis. Kiekvienas toks kartas silpnina įprotį.']
 ];
 const PLAN_SUG={Kava:'kavą gersiu kitoje vietoje ir rankoje laikysiu puodelį',Stresas:'padarysiu 4-7-8 kvėpavimą ir išeisiu pasivaikščioti','Po valgio':'iškart atsistosiu, išsivalysiu dantis ar kramtysiu gumą',Alkoholis:'laikysiuosi šalia nerūkančių draugų ir gersiu mažiau',Nuobodulys:'atsidarysiu SOS burbulus arba paskambinsiu draugui','Su draugais':'iš anksto pasakysiu, kad metu, ir paprašysiu nesiūlyti',Darbe:'per pertrauką išeisiu pasivaikščioti be rūkančiųjų',Vairuojant:'įsijungsiu mėgstamą laidą ir kramtysiu gumą',Rytas:'pakeisiu rytinę rutiną: pirmiausia vanduo ir dušas'};
