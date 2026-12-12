@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kvėpuok</title>
+<meta name="claude:search" content="Programėlė, padedanti mesti rūkyti cigaretes, elektronines cigaretes ar kaitinamą tabaką. Rodo, kiek laiko nerūkai, kiek sutaupei ir nesurūkei, turi SOS mygtuką su 5 minučių laikmačiu ir kvėpavimo pratimu, norų žurnalą su dėsningumais, sveikatos etapus ir pinigų tikslą. Panaši į quit smoking tracker programėles; dangaus mėlynos spalvos, telefonui pritaikyta.">
+<meta name="theme-color" content="#9fd8ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kvėpuok">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07131d);--ink:light-dark(#0b2233,#e6f2fa);--sky:light-dark(#9fd8ff,#0e3a58);--card:light-dark(#eaf6ff,#0f2131);--line:light-dark(#c9e2f3,#1d3548);--mut:light-dark(#44606f,#9fb8c8);--acc:#ff5a3c;--ok:light-dark(#0a7a5a,#5fd3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(32px,8vw,48px);font-weight:800}
+h2{font-size:24px;font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 .8em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+.hero{background:var(--sky);padding:calc(22px + env(safe-area-inset-top)) 0 30px}
+.hero .lbl{font-weight:700;margin:0 0 6px}
+.clock{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.clock b{font-size:clamp(52px,16vw,88px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.clock span{font-size:18px;font-weight:700;margin-left:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:22px}
+.stats div{background:light-dark(#ffffffcc,#0a2537);border-radius:16px;padding:12px}
+.stats b{display:block;font-size:clamp(20px,5.6vw,26px);font-weight:800;line-height:1.1}
+.stats small{font-size:14px;color:var(--mut)}
+section.view{padding:22px 0}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px}
+.muted{color:var(--mut)}
+.track{height:14px;background:light-dark(#d2e9f8,#1a3346);border-radius:9px;overflow:hidden;margin:10px 0 6px}
+.track i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .6s}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.btn{min-height:48px;border:0;border-radius:14px;padding:10px 18px;font-weight:700;background:var(--ink);color:var(--bg)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.sos{background:var(--acc);color:#fff}
+.btn.wide{width:100%}
+#sosfab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;min-height:60px;padding:0 24px;border-radius:30px;font-size:18px;box-shadow:0 8px 24px #ff5a3c55}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-height:62px;border:0;background:none;font-size:14px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=true]{color:var(--ink)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea,select{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+textarea{min-height:110px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;font-weight:600;min-height:44px;display:flex;align-items:center;padding:8px 14px;border-radius:22px;box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}
+.seg input:checked+label{background:var(--ink);color:var(--bg);box-shadow:none}
+.seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.bars{display:grid;gap:8px;margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:16px;border-radius:6px;background:var(--sky)}
+.bar i.top{background:var(--acc)}
+.bar b{text-align:right}
+.ms{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ms:last-child{border:0}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;box-shadow:inset 0 0 0 2px var(--line);color:var(--mut)}
+.ms.done .dot{background:var(--ink);color:var(--bg);box-shadow:none}
+.ms.next .dot{box-shadow:inset 0 0 0 3px var(--acc);color:var(--acc)}
+.ms p{margin:2px 0 0}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border:0}
+.x{min-width:44px;min-height:44px;border:0;background:none;color:var(--mut);font-size:22px;border-radius:10px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:10px;background:var(--sky);margin:4px 4px 0 0}
+.pill.slip{background:var(--acc);color:#fff}
+.overlay{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
+.overlay[hidden],[hidden]{display:none!important}
+.breath{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:12px auto 8px}
+.breath svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.breath circle{fill:none;stroke-width:6}
+.ball{position:absolute;inset:18%;border-radius:50%;background:var(--sky);transform:scale(.6);transition:transform 4s ease-in-out;display:grid;place-items:center;text-align:center}
+.ball div{transform:none}
+.phase{font-size:24px;font-weight:800}
+.tleft{font-size:40px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+ul.reasons{padding-left:1.2em;margin:6px 0 0}
+ul.reasons li{margin-bottom:6px;font-size:18px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:20;max-width:90vw;font-weight:600}
+@media(prefers-reduced-motion:reduce){.ball,.track i{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero" hidden>
+  <div class="wrap" id="heroIn"></div>
+</header>
+
+<div class="wrap">
+
+<section class="view" id="v-home" hidden></section>
+
+<section class="view" id="v-log" hidden>
+  <div class="row"><h2>Norų žurnalas</h2><button class="btn" id="addLog">+ Užėjo noras</button></div>
+  <p class="muted">Kaskart, kai užeina noras, pažymėk jo stiprumą ir situaciją. Po kelių įrašų pamatysi, kada ir kodėl jis užeina dažniausiai.</p>
+  <div class="card" id="insights"></div>
+  <h3>Įrašai</h3>
+  <div id="entries"></div>
+</section>
+
+<section class="view" id="v-steps" hidden>
+  <h2>Etapai</h2>
+  <p class="muted">Kas vyksta organizme, kai meti rūkyti. Laikai yra apytikriai ir kiekvienam skiriasi.</p>
+  <div id="msList"></div>
+  <p class="muted" style="font-size:14px">Ilgalaikiai pokyčiai daugiausia tirti tarp žmonių, kurie metė rūkyti įprastas cigaretes. Šaltiniai: PSO, JAV CDC.</p>
+</section>
+
+<section class="view" id="v-set" hidden>
+  <div id="onbIntro" hidden>
+    <h1>Kvėpuok</h1>
+    <p>Programėlė, kuri padeda mesti rūkyti: skaičiuoja laiką ir sutaupytus pinigus, padeda per norų priepuolius ir parodo, kada jie užeina.</p>
+    <p class="muted">Visi duomenys lieka tik šiame įrenginyje.</p>
+  </div>
+  <h2 id="setTitle">Nustatymai</h2>
+  <form id="f" class="card" novalidate>
+    <label>Ką rūkai (rūkei)?</label>
+    <div class="seg" id="typeSeg"></div>
+    <label for="fQuit">Kada metei (arba metsi)?</label>
+    <input id="fQuit" type="datetime-local" required>
+    <label for="fPer" id="lPer"></label>
+    <input id="fPer" type="number" inputmode="decimal" min="0" step="any" required>
+    <div class="grid2">
+      <div><label for="fPack" id="lPack"></label><input id="fPack" type="number" inputmode="decimal" min="1" step="any" required></div>
+      <div><label for="fPrice" id="lPrice"></label><input id="fPrice" type="number" inputmode="decimal" min="0" step="any" required></div>
+    </div>
+    <label for="fReasons">Kodėl meti? Po vieną priežastį eilutėje</label>
+    <textarea id="fReasons" placeholder="Noriu daugiau jėgų žaisti su vaikais&#10;Noriu laisvai kvėpuoti bėgiodamas&#10;Pinigus išleisiu kelionei"></textarea>
+    <div class="grid2">
+      <div><label for="fGoal">Pinigų tikslas</label><input id="fGoal" type="text" placeholder="Pvz., kelionė į Romą"></div>
+      <div><label for="fGoalP">Tikslo kaina, €</label><input id="fGoalP" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <p id="fErr" class="muted" role="alert" style="color:var(--acc);margin-top:10px"></p>
+    <button class="btn wide" style="margin-top:8px" id="fSave">Išsaugoti</button>
+  </form>
+
+  <div id="setExtra">
+    <div class="card">
+      <h3>Kur gauti pagalbos</h3>
+      <p>Programėlė gerai papildo kitas priemones, bet jų nepakeičia. Sėkmės tikimybę labiausiai padidina pagalbos derinys:</p>
+      <ul>
+        <li><b>Šeimos gydytojas</b> gali paskirti vaistų, mažinančių norą rūkyti, ir nukreipti konsultacijai.</li>
+        <li><b>Vaistininkas</b> patars dėl nikotino pakaitinės terapijos: pleistrų, kramtomosios gumos, pastilių.</li>
+        <li><b>Artimieji</b>: pasakyk jiems, kad meti, ir paprašyk palaikymo.</li>
+      </ul>
+      <p>Jei jauti krūtinės skausmą, stiprų dusulį ar kitą skubią būklę, skambink <b>112</b>.</p>
+    </div>
+    <div class="card">
+      <h3>Atsarginė kopija</h3>
+      <p class="muted">Duomenys saugomi tik šioje naršyklėje. Nukopijuok kopiją ir laikyk užrašuose, kad galėtum atkurti kitame telefone.</p>
+      <div class="row" style="justify-content:flex-start">
+        <button class="btn alt" id="bCopy" type="button">Kopijuoti duomenis</button>
+        <button class="btn alt" id="bShowImp" type="button">Atkurti iš kopijos</button>
+      </div>
+      <div id="impBox" hidden>
+        <label for="impTxt">Įklijuok kopiją</label>
+        <textarea id="impTxt"></textarea>
+        <button class="btn" id="bImp" type="button" style="margin-top:10px">Atkurti</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Pradėti iš naujo</h3>
+      <p class="muted">Ištrins visus įrašus ir nustatymus šiame įrenginyje.</p>
+      <button class="btn alt" id="bReset" type="button">Ištrinti viską</button>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<button class="btn sos" id="sosfab" hidden>SOS</button>
+
+<nav id="nav" hidden>
+  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Pradžia</button>
+  <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Žurnalas</button>
+  <button data-v="steps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>Etapai</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.6 14H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.4 10H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Daugiau</button>
+</nav>
+
+<!-- SOS -->
+<div class="overlay" id="sos" hidden role="dialog" aria-modal="true" aria-labelledby="sosT">
+  <div class="wrap">
+    <div class="row"><h2 id="sosT">Noras praeis</h2><button class="x" id="sosX" aria-label="Uždaryti">✕</button></div>
+    <p class="muted">Dauguma norų praeina per 3–5 minutes. Kvėpuok kartu su ratu.</p>
+    <div class="breath">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" stroke="var(--line)"/><circle id="ring" cx="60" cy="60" r="56" stroke="var(--acc)" stroke-linecap="round"/></svg>
+      <div class="ball" id="ball"><div><div class="phase" id="phase">Įkvėpk</div></div></div>
+    </div>
+    <div class="tleft" id="tleft">5:00</div>
+    <div class="card" style="margin-top:14px">
+      <h3>Tavo priežastys</h3>
+      <ul class="reasons" id="sosReasons"></ul>
+    </div>
+    <div class="card">
+      <h3>Ką daryti dabar</h3>
+      <p>Išgerk stiklinę vandens. Išeik pasivaikščioti 5 minučių. Užsiimk rankas. Parašyk draugui. Primink sau: vienas užsitraukimas grąžina norą.</p>
+    </div>
+    <button class="btn wide" id="sosDone">Noras praėjo – užfiksuoti</button>
+  </div>
+</div>
+
+<!-- Log entry -->
+<div class="overlay" id="logDlg" hidden role="dialog" aria-modal="true" aria-labelledby="logT">
+  <div class="wrap">
+    <div class="row"><h2 id="logT">Užėjo noras</h2><button class="x" id="logX" aria-label="Uždaryti">✕</button></div>
+    <label>Kokio stiprumo? (1 – silpnas, 5 – labai stiprus)</label>
+    <div class="seg" id="strSeg"></div>
+    <label>Kokia situacija?</label>
+    <div class="seg" id="tagSeg"></div>
+    <label>Kuo baigėsi?</label>
+    <div class="seg" id="outSeg"></div>
+    <label for="logNote">Pastaba (nebūtina)</label>
+    <input id="logNote" type="text" placeholder="Pvz., po pokalbio su viršininku">
+    <button class="btn wide" id="logSave" style="margin-top:18px">Išsaugoti</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+const K='kvepuok.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pl=(n,f)=>{n=Math.abs(Math.floor(n));const a=n%10,b=n%100;return a===1&&b!==11?f[0]:a>=2&&(b<10||b>20)?f[1]:f[2]};
+const eur=new Intl.NumberFormat('lt-LT',{style:'currency',currency:'EUR',maximumFractionDigits:2});
+const num=new Intl.NumberFormat('lt-LT');
+const D=864e5,H=36e5;
+
+const TYPES={
+  cig:{n:'Cigaretės',u:['cigaretė','cigaretės','cigarečių'],per:'Kiek cigarečių surūkydavai per dieną?',pack:'Cigarečių pakelyje',price:'Pakelio kaina, €',min:5,verb:'nesurūkyta',def:[15,20,6]},
+  heat:{n:'Kaitinamas tabakas',u:['lazdelė','lazdelės','lazdelių'],per:'Kiek lazdelių sunaudodavai per dieną?',pack:'Lazdelių pakelyje',price:'Pakelio kaina, €',min:5,verb:'nesunaudota',def:[15,20,5.5]},
+  vape:{n:'Elektroninės cigaretės',u:['kapsulė','kapsulės','kapsulių'],per:'Kiek kapsulių ar skysčio buteliukų sunaudodavai per dieną? (pvz., 0,5)',pack:'Vienetų pakuotėje',price:'Pakuotės kaina, €',min:0,verb:'nesunaudota',def:[0.5,2,8]}
+};
+const TAGS=['Kava','Stresas','Po valgio','Alkoholis','Nuobodulys','Su draugais','Darbe','Vairuojant','Rytas','Kita'];
+const MS=[
+  [20*6e4,'20 minučių','Pulsas ir kraujospūdis ima grįžti į normą.'],
+  [12*H,'12 valandų','Anglies monoksido kiekis kraujyje sumažėja iki normos.','cig'],
+  [D,'1 para','Pirmoji para įveikta. Organizmas jau valosi nuo nikotino.'],
+  [3*D,'3 dienos','Nikotinas beveik pasišalino. Abstinencija dažnai stipriausia būtent dabar, toliau lengvės.'],
+  [7*D,'1 savaitė','Gerėja skonis ir uoslė. Norai retėja ir trumpėja.'],
+  [14*D,'2 savaitės','Gerėja kraujotaka, lengviau vaikščioti ir sportuoti.'],
+  [30*D,'1 mėnuo','Plaučių funkcija gerėja, mažiau kosulio ir dusulio.'],
+  [90*D,'3 mėnesiai','Kraujotaka ir plaučių funkcija pastebimai geresnės.'],
+  [182*D,'6 mėnesiai','Mažiau kosulio, dusulio ir kvėpavimo takų infekcijų.'],
+  [365*D,'1 metai','Koronarinės širdies ligos rizika maždaug perpus mažesnė nei rūkančiojo.'],
+  [5*365*D,'5 metai','Insulto rizika gerokai sumažėja.'],
+  [10*365*D,'10 metų','Plaučių vėžio rizika maždaug perpus mažesnė nei rūkančiojo.'],
+  [15*365*D,'15 metų','Širdies ligų rizika artima niekada nerūkiusiojo.']
+];
+
+let S=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let view='home';
+
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3200)}
+function parts(ms){return{d:Math.floor(ms/D),h:Math.floor(ms/H)%24,m:Math.floor(ms/6e4)%60,s:Math.floor(ms/1e3)%60}}
+function left(ms){const p=parts(ms);return p.d?`${p.d} d. ${p.h} val.`:p.h?`${p.h} val. ${p.m} min.`:`${Math.max(1,p.m)} min.`}
+function localInput(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`}
+function daily(){return S.perDay*S.price/S.pack}
+function ms(){return MS.filter(m=>!m[3]||m[3]===S.type)}
+
+/* ---------- views ---------- */
+function show(v){
+  view=v;
+  const setup=!S;
+  if(setup)v='set';
+  for(const id of ['home','log','steps','set'])$('#v-'+id).hidden=id!==v;
+  $('#hero').hidden=setup||v!=='home';
+  $('#nav').hidden=setup;$('#sosfab').hidden=setup;
+  $('#onbIntro').hidden=!setup;$('#setExtra').hidden=setup;
+  $('#setTitle').textContent=setup?'Pradėkime':'Nustatymai';
+  $('#fSave').textContent=setup?'Pradėti':'Išsaugoti';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  if(v==='home')renderHome();
+  if(v==='log')renderLog();
+  if(v==='steps')renderSteps();
+  if(v==='set')fillForm();
+  window.scrollTo(0,0);
+}
+
+function renderHero(){
+  const T=TYPES[S.type],el=Date.now()-S.quit;
+  if(el<0){
+    $('#heroIn').innerHTML=`<p class="lbl">Iki metimo dienos liko</p><div class="clock"><b>${esc(left(-el))}</b></div><p style="margin-top:14px">Pasiruošk: išmesk peleninę ir žiebtuvėlius, pasakyk artimiesiems, užsirašyk priežastis.</p>`;
+    return;
+  }
+  const p=parts(el),days=el/D,saved=days*daily(),units=Math.floor(days*S.perDay);
+  const mins=units*T.min;
+  $('#heroIn').innerHTML=`<p class="lbl">Nerūkai jau</p>
+  <div class="clock"><b>${p.d}<span>${pl(p.d,['diena','dienos','dienų'])}</span></b><b>${p.h}<span>val.</span></b><b>${p.m}<span>min.</span></b><b style="font-size:28px">${String(p.s).padStart(2,'0')}<span>s</span></b></div>
+  <div class="stats">
+    <div><b>${eur.format(saved)}</b><small>sutaupyta</small></div>
+    <div><b>${num.format(units)}</b><small>${esc(T.u[2])} ${T.verb}</small></div>
+    ${T.min?`<div><b>${mins>=60?num.format(Math.floor(mins/60))+' val.':mins+' min.'}</b><small>atgauta laiko</small></div>`:''}
+  </div>`;
+}
+
+function renderHome(){
+  renderHero();
+  const el=Math.max(0,Date.now()-S.quit),saved=el/D*daily();
+  const list=ms(),nx=list.find(m=>m[0]>el),pv=[...list].reverse().find(m=>m[0]<=el);
+  let h='';
+  if(nx){
+    const from=pv?pv[0]:0,pct=Math.min(100,(el-from)/(nx[0]-from)*100);
+    h+=`<div class="card"><p class="muted" style="margin:0">Kitas etapas</p><h3>${esc(nx[1])}</h3>
+    <div class="track"><i style="width:${pct}%"></i></div><p class="muted" style="margin:0">Liko ${esc(left(nx[0]-el))} ${esc(nx[2])}</p></div>`;
+  }
+  if(S.goal&&S.goal.price>0){
+    const pct=Math.min(100,saved/S.goal.price*100),rest=S.goal.price-saved,dd=daily()>0?Math.ceil(rest/daily()):0;
+    h+=`<div class="card"><p class="muted" style="margin:0">Pinigų tikslas</p><div class="row"><h3 style="margin:0">${esc(S.goal.name||'Tikslas')}</h3><b>${Math.floor(pct)} %</b></div>
+    <div class="track"><i style="width:${pct}%;background:var(--acc)"></i></div>
+    <p class="muted" style="margin:0">${rest>0?`Sutaupei ${eur.format(saved)} iš ${eur.format(S.goal.price)}. Liko ${eur.format(rest)}${dd?` – maždaug ${dd} ${pl(dd,['diena','dienos','dienų'])}`:''}.`:'Tikslas pasiektas! Tu jį užsidirbai.'}</p></div>`;
+  }
+  const today=new Date();today.setHours(0,0,0,0);
+  const tl=S.log.filter(e=>e.t>=+today);
+  h+=`<div class="card"><div class="row"><div><h3 style="margin:0">Šiandien</h3><p class="muted" style="margin:0">${tl.length?`${tl.length} ${pl(tl.length,['noras','norai','norų'])}, atsilaikei ${tl.filter(e=>!e.slip).length}`:'Dar neužfiksavai nė vieno noro'}</p></div><button class="btn alt" data-act="log">+ Noras</button></div></div>`;
+  if(S.reasons.length){
+    const r=S.reasons[Math.floor(Date.now()/D)%S.reasons.length];
+    h+=`<div class="card"><p class="muted" style="margin:0">Šiandienos priežastis</p><h3 style="margin:4px 0 0">${esc(r)}</h3></div>`;
+  }
+  $('#v-home').innerHTML=h;
+}
+
+const BL=['0–3','3–6','6–9','9–12','12–15','15–18','18–21','21–24'];
+function bars(rows){const mx=Math.max(1,...rows.map(r=>r[1]));const top=Math.max(...rows.map(r=>r[1]));return `<div class="bars">${rows.map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><i class="${n===top&&n>0?'top':''}" style="width:${n/mx*100}%"></i><b>${n}</b></div>`).join('')}</div>`}
+function renderLog(){
+  const L=S.log;
+  let h;
+  if(L.length<5){
+    h=`<h3>Dėsningumai</h3><p class="muted" style="margin:0">Užfiksuok bent 5 norus, tada parodysiu, kada ir kodėl jie užeina dažniausiai. Kol kas: ${L.length} iš 5.</p>`;
+  }else{
+    const bc=Array(8).fill(0);L.forEach(e=>bc[Math.floor(new Date(e.t).getHours()/3)]++);
+    const tc={};L.forEach(e=>e.tags.forEach(t=>tc[t]=(tc[t]||0)+1));
+    const tags=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    const bi=bc.indexOf(Math.max(...bc));
+    const now=Date.now(),w1=L.filter(e=>e.t>now-7*D),w0=L.filter(e=>e.t<=now-7*D&&e.t>now-14*D);
+    const avg=a=>a.length?a.reduce((s,e)=>s+e.s,0)/a.length:0;
+    const won=L.filter(e=>!e.slip).length;
+    h=`<h3>Dėsningumai</h3><p>Dažniausiai noras užeina <b>${BL[bi]} val.</b>${tags[0]?`, o dažniausia situacija – <b>${esc(tags[0][0].toLowerCase())}</b>`:''}. Iš ${L.length} norų atsilaikei <b>${won}</b>.</p>
+    ${w0.length&&w1.length?`<p>Vidutinis stiprumas per paskutines 7 d.: <b>${avg(w1).toFixed(1)}</b> (prieš tai ${avg(w0).toFixed(1)}).${avg(w1)<avg(w0)?' Norai silpnėja.':''}</p>`:''}
+    <p class="muted" style="margin:14px 0 0">Paros metas, val.</p>${bars(BL.map((b,i)=>[b,bc[i]]))}
+    ${tags.length?`<p class="muted" style="margin:14px 0 0">Situacijos</p>${bars(tags)}`:''}`;
+  }
+  $('#insights').innerHTML=h;
+  const fmt=new Intl.DateTimeFormat('lt-LT',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  $('#entries').innerHTML=L.length?[...L].sort((a,b)=>b.t-a.t).slice(0,60).map(e=>`<div class="entry"><div><b>${esc(fmt.format(e.t))}</b> · stiprumas ${e.s}/5<div>${e.slip?'<span class="pill slip">Paslydau</span>':''}${e.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>${e.note?`<p class="muted" style="margin:4px 0 0">${esc(e.note)}</p>`:''}</div><button class="x" data-del="${e.t}" aria-label="Ištrinti įrašą">✕</button></div>`).join(''):'<p class="muted">Įrašų dar nėra.</p>';
+}
+
+function renderSteps(){
+  const el=Date.now()-S.quit,list=ms(),ni=list.findIndex(m=>m[0]>el);
+  $('#msList').innerHTML=`<div class="card">${list.map((m,i)=>{const done=m[0]<=el,next=i===ni;return `<div class="ms ${done?'done':next?'next':''}"><div class="dot">${done?'✓':i+1}</div><div><h3 style="margin:0">${esc(m[1])}</h3><p>${esc(m[2])}</p>${next?`<p class="muted">Liko ${esc(left(m[0]-Math.max(0,el)))}</p>`:''}</div></div>`}).join('')}</div>`;
+}
+
+/* ---------- form ---------- */
+$('#typeSeg').innerHTML=Object.entries(TYPES).map(([k,t])=>`<input type="radio" name="type" id="t-${k}" value="${k}"><label for="t-${k}">${t.n}</label>`).join('');
+function setLabels(k,defs){
+  const T=TYPES[k];$('#lPer').textContent=T.per;$('#lPack').textContent=T.pack;$('#lPrice').textContent=T.price;
+  if(defs){$('#fPer').value=T.def[0];$('#fPack').value=T.def[1];$('#fPrice').value=T.def[2]}
+}
+$('#typeSeg').addEventListener('change',e=>setLabels(e.target.value,!S||S.type!==e.target.value));
+function fillForm(){
+  const s=S||{type:'cig',quit:Date.now(),reasons:[],goal:{name:'',price:''}};
+  $('#t-'+s.type).checked=true;setLabels(s.type,!S);
+  $('#fQuit').value=localInput(s.quit);
+  if(S){$('#fPer').value=S.perDay;$('#fPack').value=S.pack;$('#fPrice').value=S.price}
+  $('#fReasons').value=s.reasons.join('\n');
+  $('#fGoal').value=s.goal?.name||'';$('#fGoalP').value=s.goal?.price||'';
+  $('#fErr').textContent='';
+}
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const type=document.querySelector('input[name=type]:checked').value;
+  const n=id=>parseFloat(String($(id).value).replace(',','.'));
+  const quit=new Date($('#fQuit').value).getTime(),perDay=n('#fPer'),pack=n('#fPack'),price=n('#fPrice'),gp=n('#fGoalP');
+  if(!isFinite(quit))return $('#fErr').textContent='Nurodyk metimo datą.';
+  if(!(perDay>0)||!(pack>0)||!(price>=0))return $('#fErr').textContent='Patikrink kiekį ir kainą – jie turi būti teigiami skaičiai.';
+  const was=!!S;
+  S={...(S||{log:[]}),type,quit,perDay,pack,price,
+     reasons:$('#fReasons').value.split('\n').map(s=>s.trim()).filter(Boolean),
+     goal:{name:$('#fGoal').value.trim(),price:gp>0?gp:0}};
+  save();toast(was?'Išsaugota':'Puiku! Pradedam.');show('home');
+});
+
+/* ---------- log dialog ---------- */
+$('#strSeg').innerHTML=[1,2,3,4,5].map(i=>`<input type="radio" name="str" id="s${i}" value="${i}"><label for="s${i}">${i}</label>`).join('');
+$('#tagSeg').innerHTML=TAGS.map((t,i)=>`<input type="checkbox" id="g${i}" value="${esc(t)}"><label for="g${i}">${esc(t)}</label>`).join('');
+$('#outSeg').innerHTML=`<input type="radio" name="out" id="o0" value="0"><label for="o0">Atsilaikiau</label><input type="radio" name="out" id="o1" value="1"><label for="o1">Paslydau</label>`;
+function openLog(){
+  $('#s3').checked=true;$('#o0').checked=true;
+  document.querySelectorAll('#tagSeg input').forEach(c=>c.checked=false);
+  $('#logNote').value='';$('#logDlg').hidden=false;$('#logX').focus();
+}
+$('#logX').onclick=()=>$('#logDlg').hidden=true;
+$('#logSave').onclick=()=>{
+  const slip=$('#o1').checked;
+  S.log.push({t:Date.now(),s:+document.querySelector('input[name=str]:checked').value,tags:[...document.querySelectorAll('#tagSeg input:checked')].map(c=>c.value),note:$('#logNote').value.trim(),slip});
+  save();$('#logDlg').hidden=true;
+  toast(slip?'Viena paslysta – ne pabaiga. Pažiūrėk, kas ją sukėlė, ir tęsk.':'Atsilaikei! Kiekvienas toks kartas silpnina įprotį.');
+  show(view);
+};
+
+/* ---------- SOS ---------- */
+const ring=$('#ring'),C=2*Math.PI*56;ring.style.strokeDasharray=C;
+let sosT=null,sosStart=0;
+function sosTick(){
+  const el=(Date.now()-sosStart)/1000,rest=Math.max(0,300-el);
+  ring.style.strokeDashoffset=C*(1-rest/300);
+  $('#tleft').textContent=`${Math.floor(rest/60)}:${String(Math.floor(rest%60)).padStart(2,'0')}`;
+  const c=el%14,ph=c<4?['Įkvėpk',1]:c<8?['Sulaikyk',1]:['Iškvėpk',.6];
+  $('#phase').textContent=rest?ph[0]:'Puiku!';
+  $('#ball').style.transitionDuration=c<4?'4s':'6s';
+  $('#ball').style.transform=`scale(${rest?ph[1]:.8})`;
+  if(!rest){clearInterval(sosT);sosT=null}
+}
+function openSos(){
+  $('#sosReasons').innerHTML=(S.reasons.length?S.reasons:['Užrašyk savo priežastis skiltyje „Daugiau“.']).map(r=>`<li>${esc(r)}</li>`).join('');
+  sosStart=Date.now();$('#sos').hidden=false;$('#ball').style.transform='scale(.6)';
+  clearInterval(sosT);setTimeout(sosTick,50);sosT=setInterval(sosTick,500);$('#sosX').focus();
+}
+function closeSos(){clearInterval(sosT);sosT=null;$('#sos').hidden=true}
+$('#sosfab').onclick=openSos;
+$('#sosX').onclick=closeSos;
+$('#sosDone').onclick=()=>{closeSos();openLog()};
+
+/* ---------- nav & actions ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('#addLog').onclick=openLog;
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(a&&a.dataset.act==='log')openLog();
+  const d=e.target.closest('[data-del]');if(d){S.log=S.log.filter(x=>String(x.t)!==d.dataset.del);save();renderLog()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sos').hidden)closeSos();$('#logDlg').hidden=true}});
+
+$('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Nukopijuota. Įklijuok į užrašus.')}catch(e){$('#impBox').hidden=false;$('#impTxt').value=JSON.stringify(S);$('#impTxt').select();toast('Nepavyko nukopijuoti – pažymėjau tekstą, nukopijuok rankiniu būdu.')}};
+$('#bShowImp').onclick=()=>{$('#impBox').hidden=false;$('#impTxt').value='';$('#impTxt').focus()};
+$('#bImp').onclick=()=>{try{const d=JSON.parse($('#impTxt').value);if(!d||!TYPES[d.type]||!Array.isArray(d.log))throw 0;S=d;save();toast('Duomenys atkurti');show('home')}catch(e){toast('Netinkama kopija')}};
+$('#bReset').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){try{localStorage.removeItem(K)}catch(x){}S=null;delete b.dataset.sure;b.textContent='Ištrinti viską';show('set')}else{b.dataset.sure=1;b.textContent='Tikrai ištrinti? Spausk dar kartą';setTimeout(()=>{delete b.dataset.sure;b.textContent='Ištrinti viską'},4000)}};
+
+setInterval(()=>{if(S&&view==='home'&&document.visibilityState==='visible')renderHero()},1000);
+document.addEventListener('visibilitychange',()=>{if(S&&document.visibilityState==='visible')show(view)});
+
+show('home');
+
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
