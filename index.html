@@ -200,11 +200,18 @@ ul.reasons li::before{content:"♥";position:absolute;left:0;color:#ff7a8a}
 .body{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}
 .lungs{width:96px;height:auto;animation:breathe 5s ease-in-out infinite;transform-origin:50% 60%}
 @keyframes breathe{50%{transform:scale(1.05)}}
-.hb{display:grid;gap:7px}
-.hbt{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:13.5px;font-weight:700;line-height:1.25}
-.hbt span:last-child{color:var(--mut);flex:none}
-.hb .track{height:7px;margin:3px 0 0}
-.hb .track i{background:linear-gradient(90deg,#21c48d,#3fa9ff)}
+.hb{display:grid;gap:2px;margin-top:12px}
+.hi summary{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;cursor:pointer;list-style:none}
+.hi summary::-webkit-details-marker{display:none}
+.hic{font-size:20px;text-align:center}
+.hn{font-size:14px;font-weight:700;line-height:1.25}
+.hn .track{display:block;height:7px;margin:5px 0 0}
+.hn .track i{background:linear-gradient(90deg,#21c48d,#3fa9ff)}
+.hi.ok .hn .track i{background:linear-gradient(90deg,#11926b,#21c48d)}
+.hp{font-size:13px;font-weight:800;color:var(--mut);min-width:3em;text-align:right}
+.hi.ok .hp{color:var(--ok);font-size:16px}
+.hi p{margin:0 0 6px 38px;font-size:14px}
+.hnext{margin:8px 0 0;font-size:14px;background:var(--bg);border-radius:12px;padding:6px 10px}
 .glist{display:grid;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .glist div{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:8px;font-weight:700;font-size:15px}
 .glist span{color:var(--mut)}
@@ -213,6 +220,9 @@ ul.reasons li::before{content:"♥";position:absolute;left:0;color:#ff7a8a}
 .bdg{text-align:center;font-size:13px;font-weight:700;line-height:1.2;color:var(--mut)}
 .bdg .m{width:62px;height:62px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--bg);box-shadow:inset 0 0 0 3px var(--line);filter:grayscale(1);opacity:.5}
 .bdg.on{color:var(--ink)}
+.bdg small{display:block;font-size:12px;font-weight:600;margin-top:2px}
+.bp{height:5px;border-radius:4px;background:var(--line);margin:6px auto 0;max-width:70px;overflow:hidden}.bp i{display:block;height:100%;background:linear-gradient(90deg,#ffb23f,#ff5a3c)}
+.bgh{margin:18px 0 0}
 .bdg.on .m{filter:none;opacity:1;background:radial-gradient(circle at 30% 30%,#fff3c4,#ffb23f);box-shadow:0 6px 16px #ff7a3c44;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pop{from{transform:scale(.6)}}
 .plan{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -534,7 +544,27 @@ const MS=[
   [15*365*D,'15 m.','15 metų','Širdies ligų rizika artima niekada nerūkiusiojo.','cig',[['❤️','Koronarinės širdies ligos rizika tampa artima niekada nerūkiusiojo (ACS).']],'Tavo širdis tau dėkoja.'],
   [20*365*D,'20 m.','20 metų','Burnos, gerklės, gerklų ir kasos vėžio rizika artima nerūkiusiojo.','cig',[['🩺','Šių vėžio rūšių rizika nukrenta beveik iki niekada nerūkiusiojo lygio (CDC).']],'Dvidešimt metų laisvės nuo tabako.']
 ];
-const HEAL=[['Pulsas ir kraujospūdis',20*6e4],['Anglies monoksidas',12*H,'cig'],['Nikotinas pasišalina',3*D],['Skonis ir uoslė',7*D],['Kraujotaka',90*D],['Kosulys ir dusulys',182*D],['Širdies ligų rizika',365*D]];
+const HEAL=[
+  ['❤️','Pulsas ir kraujospūdis',20*6e4,'','Silpsta stimuliuojantis nikotino poveikis, širdis plaka ramiau (ACS, CDC).'],
+  ['🩸','Deguonis kraujyje',8*H,'cig','Nikotino ir anglies monoksido sumažėja daugiau nei perpus, deguonies kiekis grįžta į normą (NHS).'],
+  ['🩸','Anglies monoksidas',12*H,'cig','Anglies monoksido lygis kraujyje normalizuojasi (ACS).'],
+  ['🫁','Plaučiai pradeda valytis',2*D,'cig','Plaučiai ima šalinti gleives ir rūkymo atliekas. Kosulys gali laikinai sustiprėti (NHS).'],
+  ['👃','Skonis ir uoslė',2*D,'cig','Skonis ir uoslė pradeda gerėti (NHS).'],
+  ['🧠','Nikotinas pasišalina',3*D,'','Nikotinas beveik pasišalina iš organizmo. Abstinencija dažnai stipriausia būtent dabar (NHS).'],
+  ['🫁','Lengviau kvėpuoti',3*D,'cig','Bronchai atsipalaiduoja, kvėpuoti lengviau, daugėja energijos (NHS).'],
+  ['🧠','Abstinencijos pikas praeina',7*D,'','Simptomai paprastai stipriausi pirmąją savaitę, po to silpnėja (NHS).'],
+  ['🙂','Nuotaika ir susikaupimas',28*D,'','Dirglumas, nerimas ir sunkumas susikaupti daugeliui praeina per 2–4 savaites (NHS).'],
+  ['⭐','5 kartus didesnė sėkmės tikimybė',28*D,'','Kas be rūkymo išbūna 28 dienas, 5 kartus dažniau nebegrįžta prie rūkymo (NHS).'],
+  ['🩸','Kraujotaka',90*D,'cig','Nuo 2 savaičių iki 3 mėnesių gerėja kraujotaka, lengviau vaikščioti ir bėgioti (ACS, NHS).'],
+  ['🫁','Kosulys ir dusulys',270*D,'cig','Per 1–9 mėnesius mažėja kosulys ir dusulys, atsistato plaučių blakstienėlės (ACS).'],
+  ['🫁','Plaučių funkcija iki +10 %',270*D,'cig','Per 3–9 mėnesius plaučių funkcija gali pagerėti iki 10 % (NHS).'],
+  ['❤️','Širdies ligų rizika perpus',365*D,'cig','Koronarinės širdies ligos rizika maždaug perpus mažesnė nei rūkančiojo (ACS, NHS).'],
+  ['❤️','Infarkto rizika',2*365*D,'cig','Per 1–2 metus infarkto rizika smarkiai sumažėja (CDC).'],
+  ['🧠','Insulto rizika',5*365*D,'cig','Per 2–5 metus insulto rizika gali sumažėti iki nerūkiusiojo lygio (CDC).'],
+  ['🩺','Burnos, gerklės, stemplės vėžio rizika perpus',5*365*D,'cig','Šių vėžio rūšių ir šlapimo pūslės vėžio rizika sumažėja perpus (CDC).'],
+  ['🫁','Plaučių vėžio rizika perpus',10*365*D,'cig','Per 10–15 metų plaučių vėžio rizika sumažėja maždaug perpus (CDC).'],
+  ['❤️','Širdis kaip nerūkiusiojo',15*365*D,'cig','Koronarinės širdies ligos rizika tampa artima niekada nerūkiusiojo (ACS).']
+];
 const CHEER=['Laikaisi puikiai','Kiekviena minutė skaičiuojasi','Tavo plaučiai dėkoja','Tu stipresnis už norą','Žingsnis po žingsnio'];
 const MOODS=[['😣','Labai sunku'],['😕','Sunkoka'],['😐','Normaliai'],['🙂','Gerai'],['😄','Puikiai']];
 const PATS={
@@ -550,22 +580,14 @@ const SURF=[
   ['Įvertink','Kiek stiprus noras dabar, palyginti su pradžia? Dažniausiai jau silpnesnis. Kiekvienas toks kartas silpnina įprotį.']
 ];
 const PLAN_SUG={Kava:'kavą gersiu kitoje vietoje ir rankoje laikysiu puodelį',Stresas:'padarysiu 4-7-8 kvėpavimą ir išeisiu pasivaikščioti','Po valgio':'iškart atsistosiu, išsivalysiu dantis ar kramtysiu gumą',Alkoholis:'laikysiuosi šalia nerūkančių draugų ir gersiu mažiau',Nuobodulys:'atsidarysiu SOS burbulus arba paskambinsiu draugui','Su draugais':'iš anksto pasakysiu, kad metu, ir paprašysiu nesiūlyti',Darbe:'per pertrauką išeisiu pasivaikščioti be rūkančiųjų',Vairuojant:'įsijungsiu mėgstamą laidą ir kramtysiu gumą',Rytas:'pakeisiu rytinę rutiną: pirmiausia vanduo ir dušas'};
+const BG={t:'Laikas be rūkymo',e:'Sutaupyti pinigai',u:'Nesurūkyta',w:'Atsilaikymai',p:'Pažadai ir serijos',k:'Įrankiai ir įpročiai'};
 const BADGES=[
-  ['first','🌱','Pirmas atsilaikymas',c=>c.won>=1],
-  ['w10','💪','10 atsilaikymų',c=>c.won>=10],
-  ['w50','🛡️','50 atsilaikymų',c=>c.won>=50],
-  ['e10','🪙','Sutaupyta 10 €',c=>c.saved>=10],
-  ['e50','💶','Sutaupyta 50 €',c=>c.saved>=50],
-  ['e100','💰','Sutaupyta 100 €',c=>c.saved>=100],
-  ['e500','🏝️','Sutaupyta 500 €',c=>c.saved>=500],
-  ['u100','🚭','100 #',c=>c.units>=100],
-  ['u1000','🏔️','1000 #',c=>c.units>=1000],
-  ['s7','🔥','7 dienų pažadų serija',c=>c.streak>=7],
-  ['s30','⭐','30 dienų pažadų serija',c=>c.streak>=30],
-  ['sos','🫧','3 kartus naudojai SOS',c=>c.sos>=3],
-  ['plan','🧭','Turi planą „jei–tai“',c=>c.plans>=1],
-  ['letter','✉️','Parašei laišką sau',c=>c.letter],
-  ['bk','💾','Pasidarei kopiją',c=>c.bk]
+  ['d1','🌅','1 diena','days',1,'t'],['d3','🌤️','3 dienos','days',3,'t'],['d7','🗓️','1 savaitė','days',7,'t'],['d14','🌿','2 savaitės','days',14,'t'],['d30','🌙','1 mėnuo','days',30,'t'],['d60','🌳','2 mėnesiai','days',60,'t'],['d100','💯','100 dienų','days',100,'t'],['d182','🏅','Pusė metų','days',182,'t'],['d365','🏆','1 metai','days',365,'t'],['d730','👑','2 metai','days',730,'t'],
+  ['e5','🪙','Sutaupyta 5 €','saved',5,'e'],['e10','🐷','Sutaupyta 10 €','saved',10,'e'],['e25','💵','Sutaupyta 25 €','saved',25,'e'],['e50','💶','Sutaupyta 50 €','saved',50,'e'],['e100','💰','Sutaupyta 100 €','saved',100,'e'],['e250','💳','Sutaupyta 250 €','saved',250,'e'],['e500','🏝️','Sutaupyta 500 €','saved',500,'e'],['e1000','💎','Sutaupyta 1000 €','saved',1000,'e'],['e2500','🚗','Sutaupyta 2500 €','saved',2500,'e'],
+  ['upack','📦','Pirma nenupirkta pakuotė','units','pack','u'],['u100','🚭','100 #','units',100,'u'],['u250','🍃','250 #','units',250,'u'],['u500','🌬️','500 #','units',500,'u'],['u1000','🏔️','1000 #','units',1000,'u'],['u2500','🌲','2500 #','units',2500,'u'],['u5000','🌍','5000 #','units',5000,'u'],['u10000','🚀','10 000 #','units',10000,'u'],
+  ['first','🌱','Pirmas atsilaikymas','won',1,'w'],['w3','✋','3 atsilaikymai','won',3,'w'],['w10','💪','10 atsilaikymų','won',10,'w'],['w25','🥊','25 atsilaikymai','won',25,'w'],['w50','🛡️','50 atsilaikymų','won',50,'w'],['w100','🦁','100 atsilaikymų','won',100,'w'],['w250','🐉','250 atsilaikymų','won',250,'w'],['strong1','⚡','Įveikei stiprų norą (4–5)','strong',1,'w'],['strong10','🌋','10 stiprių norų įveikta','strong',10,'w'],
+  ['ci1','🤝','Pirmas pažadas','ci',1,'p'],['s3','✨','3 dienų serija','streak',3,'p'],['s7','🔥','7 dienų serija','streak',7,'p'],['s14','🌟','14 dienų serija','streak',14,'p'],['s30','⭐','30 dienų serija','streak',30,'p'],['s60','🌠','60 dienų serija','streak',60,'p'],['s100','💫','100 dienų serija','streak',100,'p'],['ci10','📅','10 pažadų','ci',10,'p'],['ci50','📆','50 pažadų','ci',50,'p'],['ci100','🎖️','100 pažadų','ci',100,'p'],
+  ['sos1','🆘','Pirmas SOS','sos',1,'k'],['sos','🫧','3 kartus naudojai SOS','sos',3,'k'],['sos10','🧘','10 kartų SOS','sos',10,'k'],['logs5','🔎','5 norai užrašyti','logs',5,'k'],['logs25','📓','25 norai užrašyti','logs',25,'k'],['logs100','📚','100 norų užrašyta','logs',100,'k'],['plan','🧭','Turi planą „jei–tai“','plans',1,'k'],['plan3','🗺️','3 planai „jei–tai“','plans',3,'k'],['letter','✉️','Parašei laišką sau','letter',1,'k'],['bk','💾','Pasidarei kopiją','bk',1,'k'],['goal1','🎯','Pasiektas pinigų tikslas','goals',1,'k'],['goal3','🎁','3 pasiekti tikslai','goals',3,'k']
 ];
 
 /* ---------- state ---------- */
@@ -631,11 +653,13 @@ function openDlg(id,focus){lastFocus=document.activeElement;$(id).hidden=false;d
 function closeDlg(id){if($(id).hidden)return;$(id).hidden=true;if(!$$('.overlay').some(o=>!o.hidden))document.body.classList.remove('lock');if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))lastFocus.focus()}
 
 /* ---------- badges ---------- */
-function bctx(){const st=stats();return{won:S.log.filter(e=>!e.slip).length,saved:st.saved,units:st.units,streak:streak(),sos:S.sosN,plans:S.plans.length,letter:!!S.letter.trim(),bk:!!S.lastBackup}}
+function bctx(){const st=stats(),won=S.log.filter(e=>!e.slip);let acc=0,gr=0;goals().forEach(g=>{acc+=g.price;if(st.saved>=acc)gr++});return{days:Math.floor(st.el/D),won:won.length,strong:won.filter(e=>e.s>=4).length,saved:st.saved,units:st.units,streak:streak(),ci:Object.keys(S.checkins).length,sos:S.sosN,logs:S.log.length,plans:S.plans.length,letter:S.letter.trim()?1:0,bk:S.lastBackup?1:0,goals:gr}}
+const bthr=b=>b[4]==='pack'?S.pack:b[4];
+const bok=(b,c)=>c[b[3]]>=bthr(b);
 function checkBadges(){
   if(!S)return;
-  const c=bctx(),got=BADGES.filter(b=>b[3](c)).map(b=>b[0]);
-  if(!S.badges){S.badges=got;save();return}
+  const c=bctx(),got=BADGES.filter(b=>bok(b,c)).map(b=>b[0]);
+  if(!S.badges||S.bv!==2){S.badges=[...new Set([...(S.badges||[]),...got])];S.bv=2;save();return}
   const nw=got.filter(id=>!S.badges.includes(id));
   if(nw.length){S.badges.push(...nw);save();const b=BADGES.find(x=>x[0]===nw[0]);setTimeout(()=>{confetti();toast(`Naujas ženklelis: ${b[1]} ${bname(b)}`)},700)}
 }
@@ -728,15 +752,18 @@ function goalHTML(saved){
 }
 const LP1='M54 44c-7-7-21-6-29 11-9 18-11 40-7 51 3 7 13 8 23 4 9-4 13-10 13-20z',LP2='M66 44c7-7 21-6 29 11 9 18 11 40 7 51-3 7-13 8-23 4-9-4-13-10-13-20z';
 function healHTML(el){
-  const L=HEAL.filter(x=>!x[2]||x[2]===S.type),lung=Math.min(1,el/(182*D));
-  const avg=L.reduce((s,x)=>s+Math.min(1,el/x[1]),0)/L.length;
-  return `<div class="card"><p class="kick">Kūno atsigavimas</p><h3 style="margin:2px 0 0">${Math.floor(avg*100)} % kelio</h3>
-  <div class="body"><svg class="lungs" viewBox="0 0 120 120" role="img" aria-label="Plaučiai atsigavę ${Math.floor(lung*100)} %"><defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#21c48d"/><stop offset="1" stop-color="#5bb8ff"/></linearGradient><clipPath id="lc"><rect x="0" y="${(116-lung*76).toFixed(1)}" width="120" height="120"/></clipPath></defs>
+  const L=HEAL.filter(x=>!x[3]||x[3]===S.type),cig=S.type==='cig',lung=Math.min(1,el/(cig?270*D:28*D));
+  const done=L.filter(x=>el>=x[2]).length,nx=L.find(x=>el<x[2]);
+  return `<div class="card"><p class="kick">Kūno atsigavimas</p><h3 style="margin:2px 0 0">Atsigavo ${done} iš ${L.length}</h3>
+  <div class="body"><svg class="lungs" viewBox="0 0 120 120" role="img" aria-label="${cig?'Plaučiai':'Atsigavimas'} ${Math.floor(lung*100)} %"><defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#21c48d"/><stop offset="1" stop-color="#5bb8ff"/></linearGradient><clipPath id="lc"><rect x="0" y="${(116-lung*76).toFixed(1)}" width="120" height="120"/></clipPath></defs>
   <g fill="var(--line)"><path d="${LP1}"/><path d="${LP2}"/></g><g fill="url(#lg)" clip-path="url(#lc)"><path d="${LP1}"/><path d="${LP2}"/></g>
   <path d="M60 8v38M60 46l-10 10M60 46l10 10" stroke="var(--mut)" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
-  <div class="hb">${L.map(x=>{const p=Math.min(1,el/x[1]);return `<div><p class="hbt"><span>${x[0]}</span><span>${p>=1?'✓':Math.floor(p*100)+' %'}</span></p><div class="track"><i style="width:${p*100}%"></i></div></div>`}).join('')}</div></div>
-  <p class="muted small" style="margin:10px 0 0">Apytikriai, pagal PSO ir CDC duomenis. Plaučiai „prisipildo“ per pirmus 6 mėnesius.</p></div>`;
+  <div><b style="font-size:30px;font-weight:900">${Math.floor(lung*100)} %</b><p class="muted small" style="margin:0">${cig?'plaučių atsigavimo per pirmus 9 mėnesius':'pirmojo mėnesio be nikotino'}</p>
+  ${nx?`<p class="hnext">Kitas: <b>${x0(nx)}</b> po ${esc(left(nx[2]-el))}</p>`:'<p class="hnext">Visi rodikliai pasiekti!</p>'}</div></div>
+  <div class="hb">${L.map(x=>{const p=Math.min(1,el/x[2]),ok=p>=1;return `<details class="hi${ok?' ok':''}"><summary><span class="hic" aria-hidden="true">${x[0]}</span><span class="hn">${esc(x[1])}<span class="track"><i style="width:${p*100}%"></i></span></span><span class="hp">${ok?'✓':Math.floor(p*100)+' %'}</span></summary><p>${esc(x[4])}</p><p class="muted small">${ok?'Pasiekta!':`Liko ${esc(left(x[2]-el))}.`}</p></details>`}).join('')}</div>
+  <p class="muted small" style="margin:10px 0 0">Bakstelėk rodiklį, kad sužinotum daugiau. Laikai apytikriai${cig?'':'; ilgalaikiai pokyčiai daugiausia tirti tarp metusių rūkyti cigaretes'}. Šaltiniai: NHS, ACS, CDC.</p></div>`;
 }
+const x0=x=>esc(x[1]);
 function weekHTML(){
   const WD=['Sk','Pr','An','Tr','Kt','Pn','Št'];
   const wk=[...Array(7)].map((_,i)=>{const s=dayStart(i-6),e=dayStart(i-5);return{l:WD[new Date(s).getDay()],n:S.log.filter(x=>x.t>=s&&x.t<e).length}});
@@ -805,7 +832,9 @@ function renderSteps(){
   $('#msHead').innerHTML=`<p class="kick">Etapai</p><h2 style="margin:2px 0 0">Pasiekei ${done} iš ${list.length}</h2><div class="track"><i style="width:${done/list.length*100}%"></i></div><p style="margin:0;font-weight:600">${ni>=0?`Kitas – „${esc(list[ni][2])}“ po ${esc(left(list[ni][0]-Math.max(0,el)))}`:'Visi etapai pasiekti!'}</p><button class="btn wbtn" type="button" data-act="share">${IC.share} Pasidalinti</button>`;
   checkBadges();
   const got=new Set(S.badges||[]);
-  $('#badgeCard').innerHTML=`<div class="row"><h3 style="margin:0">Ženkleliai</h3><span class="muted small">${got.size} iš ${BADGES.length}</span></div><div class="bgrid">${BADGES.map(b=>`<div class="bdg ${got.has(b[0])?'on':''}"><div class="m" aria-hidden="true">${b[1]}</div>${esc(bname(b))}${got.has(b[0])?'':'<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> (dar nepasiekta)</span>'}</div>`).join('')}</div>`;
+  const c=bctx(),fv=(b,v)=>b[5]==='e'?eur0.format(Math.floor(v)):num.format(Math.floor(v));
+  $('#badgeCard').innerHTML=`<div class="row"><h3 style="margin:0">Ženkleliai</h3><span class="muted small">${got.size} iš ${BADGES.length}</span></div><div class="track"><i style="width:${got.size/BADGES.length*100}%"></i></div>`+Object.entries(BG).map(([g,gn])=>{const L=BADGES.filter(b=>b[5]===g),n=L.filter(b=>got.has(b[0])).length;
+    return `<p class="kick bgh">${gn} · ${n}/${L.length}</p><div class="bgrid">${L.map(b=>{const on=got.has(b[0]),t=bthr(b),v=Math.min(c[b[3]],t);return `<div class="bdg ${on?'on':''}"><div class="m" aria-hidden="true">${b[1]}</div>${esc(bname(b))}${on?'':`<div class="bp" aria-hidden="true"><i style="width:${v/t*100}%"></i></div>${t>1?`<small>${fv(b,v)} / ${fv(b,t)}</small>`:''}<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> (dar nepasiekta)</span>`}</div>`}).join('')}</div>`}).join('');
   $('#msList').innerHTML=list.map((m,i)=>{const d=m[0]<=el,nx=i===ni;return `<div class="ms ${d?'done':nx?'next':''}"><div class="badge">${esc(m[1])}${d?'<span class="chk">✓</span>':''}</div><div><h3>${esc(m[2])}</h3><p class="${d?'':'muted'}">${esc(m[3])}</p>${m[5]?`<details class="msd"><summary>Plačiau</summary>${m[5].map(x=>`<p><span aria-hidden="true">${x[0]}</span> ${esc(x[1])}</p>`).join('')}<p class="tip"><b>Patarimas:</b> ${esc(m[6])}</p></details>`:''}</div></div>`}).join('');
 }
 
