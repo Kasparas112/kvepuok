@@ -150,6 +150,9 @@ textarea{min-height:110px;resize:vertical}
 @keyframes pulse{50%{transform:scale(1.07)}}
 .ms h3{margin:6px 0 2px}
 .ms p{margin:0;font-size:15px}
+.msd summary{padding:6px 0 0;font-size:14px;color:var(--acc)}
+.msd p{margin:6px 0 0;display:flex;gap:8px}
+.msd .tip{display:block;background:var(--bg);border-radius:12px;padding:8px 10px}
 .ms .chk{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:13px;display:grid;place-items:center;box-shadow:0 0 0 3px var(--card)}
 
 /* overlays */
@@ -275,7 +278,7 @@ details summary{cursor:pointer;font-weight:800;padding:10px 0}
   <div id="msHead" class="card mshead" style="margin-top:env(safe-area-inset-top)"></div>
   <div class="card" id="badgeCard"></div>
   <div class="card"><h3>Sveikatos etapai</h3><div class="tl" id="msList"></div></div>
-  <p class="muted small">Laikai apytikriai ir kiekvienam skiriasi. Ilgalaikiai pokyčiai daugiausia tirti tarp metusių rūkyti cigaretes. Šaltiniai: PSO, JAV CDC.</p>
+  <p class="muted small">Laikai apytikriai ir kiekvienam skiriasi. Ilgalaikiai pokyčiai daugiausia tirti tarp metusių rūkyti cigaretes, todėl el. cigarečių ir kaitinamo tabako vartotojams rodomi nikotino ir abstinencijos etapai. Šaltiniai: JAV CDC, American Cancer Society (ACS), NHS, PSO.</p>
 </section>
 
 <section class="view" id="v-set" hidden>
@@ -495,19 +498,41 @@ const TYPES={
 };
 const TAGS=['Kava','Stresas','Po valgio','Alkoholis','Nuobodulys','Su draugais','Darbe','Vairuojant','Rytas','Kita'];
 const MS=[
-  [20*6e4,'20 min','20 minučių','Pulsas ir kraujospūdis ima grįžti į normą.'],
-  [12*H,'12 val','12 valandų','Anglies monoksido kiekis kraujyje sumažėja iki normos.','cig'],
-  [D,'1 d.','1 para','Pirmoji para įveikta. Organizmas jau valosi nuo nikotino.'],
-  [3*D,'3 d.','3 dienos','Nikotinas beveik pasišalino. Abstinencija dažnai stipriausia būtent dabar, toliau lengvės.'],
-  [7*D,'1 sav.','1 savaitė','Gerėja skonis ir uoslė. Norai retėja ir trumpėja.'],
-  [14*D,'2 sav.','2 savaitės','Gerėja kraujotaka, lengviau vaikščioti ir sportuoti.'],
-  [30*D,'1 mėn.','1 mėnuo','Plaučių funkcija gerėja, mažiau kosulio ir dusulio.'],
-  [90*D,'3 mėn.','3 mėnesiai','Kraujotaka ir plaučių funkcija pastebimai geresnės.'],
-  [182*D,'6 mėn.','6 mėnesiai','Mažiau kosulio, dusulio ir kvėpavimo takų infekcijų.'],
-  [365*D,'1 m.','1 metai','Koronarinės širdies ligos rizika maždaug perpus mažesnė nei rūkančiojo.'],
-  [5*365*D,'5 m.','5 metai','Insulto rizika gerokai sumažėja.'],
-  [10*365*D,'10 m.','10 metų','Plaučių vėžio rizika maždaug perpus mažesnė nei rūkančiojo.'],
-  [15*365*D,'15 m.','15 metų','Širdies ligų rizika artima niekada nerūkiusiojo.']
+  [20*6e4,'20 min','20 minučių','Pulsas ir kraujospūdis ima grįžti į normą.','',[['❤️','Silpsta stimuliuojantis nikotino poveikis, todėl širdis plaka ramiau (ACS, CDC).']],'Išgerk stiklinę vandens ir pasakyk sau: pirmas žingsnis jau žengtas.'],
+  [H,'1 val','1 valanda','Gali užeiti pirmasis noras – tai normalu.','',[['🧠','Nikotino kraujyje mažėja, ir smegenys ima jo „prašyti“. Pavienis noras dažniausiai praeina per kelias minutes (NHS).']],'Kai užeis noras, atsidaryk SOS ir 3–5 minutes pakvėpuok.'],
+  [2*H,'2 val','2 valandos','Gali atsirasti neramumas ir sunkiau susikaupti.','',[['🧠','Tai ankstyvi abstinencijos požymiai: dirglumas, nerimas, neramumas. Jie laikini (NHS, CDC).']],'Užimk rankas ir burną: kramtomoji guma, vanduo, trumpas pasivaikščiojimas.'],
+  [4*H,'4 val','4 valandos','Kiekvienas atsilaikytas noras silpnina įprotį.','',[['🧠','Norus dažnai sukelia situacijos: kava, stresas, pertrauka darbe (CDC). Kai juos atpažįsti, lengviau pasiruošti.']],'Pažymėk norą žurnale – po kelių dienų pamatysi savo dėsningumus.'],
+  [8*H,'8 val','8 valandos','Nikotino ir anglies monoksido kraujyje sumažėja daugiau nei perpus, deguonies kiekis grįžta į normą.','cig',[['🩸','Kraujas vėl perneša daugiau deguonies, nes jį mažiau išstumia anglies monoksidas (NHS).']],'Išeik į gryną orą ir kelis kartus giliai įkvėpk.'],
+  [8*H,'8 val','8 valandos','Nikotino kiekis kraujyje jau gerokai sumažėjęs.','nc',[['🧠','Organizmas šalina nikotiną, todėl norai gali stiprėti. Tai laikina (NHS).']],'Laikyk po ranka kramtomosios gumos ar vandens buteliuką.'],
+  [12*H,'12 val','12 valandų','Anglies monoksido kiekis kraujyje sumažėja iki normos.','cig',[['🩸','Anglies monoksido lygis kraujyje normalizuojasi (ACS).']],'Pusė paros jau įveikta – pažiūrėk, kiek jau sutaupei.'],
+  [D,'1 d.','1 para','Pirmoji para įveikta.','',[['🧠','Abstinencija pirmomis dienomis gali stiprėti – tai ženklas, kad organizmas pratinasi gyventi be nikotino (NHS).'],['😴','Miegas gali būti neramesnis nei įprastai. Tai laikina (NHS).']],'Šiandien venk situacijų, kurios labiausiai siejasi su rūkymu.'],
+  [2*D,'2 d.','2 paros','Anglies monoksidas pasišalina, plaučiai pradeda valytis, gerėja skonis ir uoslė.','cig',[['🫁','Plaučiai ima šalinti gleives ir kitas rūkymo atliekas. Kosulys gali laikinai sustiprėti – tai valymosi ženklas (NHS).'],['👃','Skonis ir uoslė pradeda gerėti (NHS).']],'Gerk daugiau vandens – jis padeda atkosėti gleives.'],
+  [2*D,'2 d.','2 paros','Nikotinas toliau šalinasi, abstinencija gali būti stipri.','nc',[['🧠','Dirglumas, nerimas ir sunkumas susikaupti dažniausi pirmomis dienomis (NHS).']],'Pasakyk artimiesiems, kad meti, ir paprašyk kantrybės.'],
+  [3*D,'3 d.','3 dienos','Nikotinas beveik pasišalino. Abstinencija dažnai stipriausia būtent dabar, toliau lengvės.','',[['🧠','Fiziniai abstinencijos simptomai paprastai stipriausi pirmosiomis dienomis (NHS).'],['🫁','Rūkiusiems cigaretes: bronchai atsipalaiduoja, kvėpuoti lengviau, daugėja energijos (NHS).']],'Sunkiausia akimirka? Atsidaryk SOS – ten rasi kvėpavimą, „surfink norą“ ir burbulus.'],
+  [5*D,'5 d.','5 dienos','Sunkiausios dienos daugeliui jau praeina.','',[['🧠','Abstinencijos simptomai paprastai stipriausi pirmąją savaitę, po to ima silpnėti (NHS).'],['😴','Jei sunku užmigti, tai laikina – miegas paprastai normalizuojasi per kelias savaites (NHS).']],'Vakare pasivaikščiok – fizinis aktyvumas padeda ir užmigti, ir atsilaikyti norui.'],
+  [7*D,'1 sav.','1 savaitė','Norai retėja ir trumpėja.','',[['🧠','Savaitė be nikotino – svarbus etapas, abstinencija daugeliui jau silpnesnė (NHS).'],['👃','Rūkiusiems cigaretes: skonis ir uoslė pastebimai geresni (NHS).']],'Atšvęsk: nusipirk sau ką nors iš sutaupytų pinigų.'],
+  [10*D,'10 d.','10 dienų','Gali padidėti apetitas.','',[['🍎','Metus rūkyti dažnai padidėja apetitas – tai įprasta (NHS).']],'Turėk po ranka sveikų užkandžių: vaisių, daržovių, riešutų.'],
+  [14*D,'2 sav.','2 savaitės','Gerėja kraujotaka, lengviau vaikščioti ir sportuoti.','cig',[['🩸','Nuo 2 savaičių iki 3 mėnesių kraujotaka gerėja, o plaučių funkcija stiprėja (ACS).']],'Išbandyk trumpą bėgiojimą ar greitą ėjimą – pajusi skirtumą.'],
+  [14*D,'2 sav.','2 savaitės','Abstinencija daugeliui jau gerokai silpnesnė.','nc',[['🧠','Daugumos abstinencijos simptomų pikas praėjęs, jie toliau silpnėja per 2–4 savaites (NHS).']],'Peržiūrėk žurnalą: kurios situacijos dar kelia norą?'],
+  [21*D,'3 sav.','3 savaitės','Nuotaika ir susikaupimas grįžta.','',[['🧠','Dirglumas, nerimas, prasta nuotaika ir sunkumas susikaupti daugeliui praeina per 2–4 savaites (NHS).']],'Jei prasta nuotaika neatslūgsta, pasikalbėk su šeimos gydytoju.'],
+  [28*D,'4 sav.','4 savaitės','Keturios savaitės: tikimybė mesti visam laikui – 5 kartus didesnė.','',[['⭐','Kas be rūkymo išbūna 28 dienas, tas 5 kartus dažniau nebegrįžta prie rūkymo (NHS).']],'Pasidalink pasiekimu su artimaisiais – palaikymas padeda.'],
+  [30*D,'1 mėn.','1 mėnuo','Plaučių funkcija gerėja, mažiau kosulio ir dusulio.','cig',[['🫁','Nuo 1 iki 9 mėnesių mažėja kosulys ir dusulys (ACS).']],'Pastebėk, kaip lengviau lipti laiptais.'],
+  [42*D,'6 sav.','6 savaitės','Gyvenimas be nikotino tampa įprastas.','',[['🧠','Fizinė abstinencija dažniausiai praėjusi. Norai vis dar gali užeiti, dažniausiai tam tikrose situacijose (CDC, NHS).']],'Susikurk planą „jei–tai“ situacijai, kuri dar kelia norą.'],
+  [60*D,'2 mėn.','2 mėnesiai','Kraujotaka toliau gerėja.','cig',[['🩸','Nuo 2 iki 12 savaičių gerėja kraujotaka, todėl lengviau vaikščioti ir bėgioti (NHS).']],'Išbandyk naują fizinę veiklą: plaukimą, dviratį, žygį.'],
+  [60*D,'2 mėn.','2 mėnesiai','Du mėnesiai be nikotino.','nc',[['⭐','Norai paprastai reti ir trumpesni. Jei užeina, tai dažniausiai įpročio, o ne fizinės priklausomybės balsas (NHS).']],'Peržiūrėk savo priežastis ir laišką sau.'],
+  [90*D,'3 mėn.','3 mėnesiai','Kraujotaka ir plaučių funkcija pastebimai geresnės.','cig',[['🫁','Nuo 3 iki 9 mėnesių plaučių funkcija gali pagerėti iki 10 % (NHS).']],'Nusistatyk naują pinigų tikslą – sutaupyta suma jau nemaža.'],
+  [90*D,'3 mėn.','3 mėnesiai','Trys mėnesiai be nikotino – didelis pasiekimas.','nc',[['⭐','Rizikingiausios pirmosios savaitės įveiktos. Toliau svarbiausia – nesusigundyti „tik vienu kartu“ (NHS).']],'Atšvęsk – ir prisimink, kad vienas kartas grąžina norą.'],
+  [150*D,'5 mėn.','5 mėnesiai','Plaučių blakstienėlės atsigauna.','cig',[['🫁','Nuo 1 iki 9 mėnesių atsistato plaučių blakstienėlės, kurios šalina gleives ir mažina infekcijų riziką (ACS).']],'Jei kosulys neatslūgsta, pasitikrink pas gydytoją.'],
+  [182*D,'6 mėn.','6 mėnesiai','Mažiau kosulio, dusulio ir kvėpavimo takų infekcijų.','cig',[['🫁','Kosulys ir dusulys mažėja, plaučiai geriau apsisaugo nuo infekcijų (ACS, NHS).']],'Pusė metų! Pasidalink pasiekimo kortele.'],
+  [182*D,'6 mėn.','6 mėnesiai','Pusė metų be nikotino.','nc',[['⭐','Kuo ilgiau nevartoji nikotino, tuo mažesnė tikimybė vėl pradėti (NHS).']],'Pasidalink pasiekimo kortele ir padėk kitam metančiam.'],
+  [270*D,'9 mėn.','9 mėnesiai','Kosulys, švokštimas ir kvėpavimo sunkumai gerokai mažesni.','cig',[['🫁','Nuo 3 iki 9 mėnesių mažėja kosulys, švokštimas ir kvėpavimo problemos (NHS).']],'Pastebėk, kaip pasikeitė tavo kvėpavimas sportuojant.'],
+  [365*D,'1 m.','1 metai','Koronarinės širdies ligos rizika maždaug perpus mažesnė nei rūkančiojo.','cig',[['❤️','Po metų širdies ligos rizika maždaug perpus mažesnė nei rūkančiojo (ACS, NHS).']],'Metai! Pažiūrėk, kiek sutaupei, ir atšvęsk.'],
+  [365*D,'1 m.','1 metai','Metai be nikotino!','nc',[['⭐','Metai be nikotino – didžiulis pasiekimas. Ilgalaikiai sveikatos pokyčiai daugiausia tirti tarp metusių rūkyti cigaretes.']],'Pažiūrėk, kiek sutaupei, ir atšvęsk.'],
+  [2*365*D,'2 m.','2 metai','Infarkto rizika gerokai sumažėja.','cig',[['❤️','Per 1–2 metus infarkto rizika smarkiai sumažėja (CDC).']],'Pasitikrink sveikatą pas šeimos gydytoją.'],
+  [5*365*D,'5 m.','5 metai','Insulto rizika gerokai sumažėja.','cig',[['🧠','Insulto rizika per 2–5 metus gali sumažėti iki nerūkiusiojo lygio (CDC).'],['🩺','Burnos, gerklės, stemplės ir šlapimo pūslės vėžio rizika sumažėja perpus (CDC).']],'Penkeri metai – tu esi tikras pavyzdys kitiems.'],
+  [10*365*D,'10 m.','10 metų','Plaučių vėžio rizika maždaug perpus mažesnė nei rūkančiojo.','cig',[['🫁','Per 10–15 metų plaučių vėžio rizika sumažėja maždaug perpus (CDC).'],['🩺','Mažėja ir gerklų bei kasos vėžio rizika (ACS).']],'Pasidalink savo istorija su tais, kurie dar meta.'],
+  [15*365*D,'15 m.','15 metų','Širdies ligų rizika artima niekada nerūkiusiojo.','cig',[['❤️','Koronarinės širdies ligos rizika tampa artima niekada nerūkiusiojo (ACS).']],'Tavo širdis tau dėkoja.'],
+  [20*365*D,'20 m.','20 metų','Burnos, gerklės, gerklų ir kasos vėžio rizika artima nerūkiusiojo.','cig',[['🩺','Šių vėžio rūšių rizika nukrenta beveik iki niekada nerūkiusiojo lygio (CDC).']],'Dvidešimt metų laisvės nuo tabako.']
 ];
 const HEAL=[['Pulsas ir kraujospūdis',20*6e4],['Anglies monoksidas',12*H,'cig'],['Nikotinas pasišalina',3*D],['Skonis ir uoslė',7*D],['Kraujotaka',90*D],['Kosulys ir dusulys',182*D],['Širdies ligų rizika',365*D]];
 const CHEER=['Laikaisi puikiai','Kiekviena minutė skaičiuojasi','Tavo plaučiai dėkoja','Tu stipresnis už norą','Žingsnis po žingsnio'];
@@ -560,6 +585,7 @@ function norm(){
   if(!Array.isArray(S.badges))S.badges=null;
   S.sosN=+S.sosN||0;
   if(typeof S.letter!=='string')S.letter='';
+  if(S.msv!==2){S.msv=2;S.seen=null}
 }
 norm();
 let saveFail=false;
@@ -591,7 +617,7 @@ const dkey=t=>{const d=new Date(t);return `${d.getFullYear()}-${z2(d.getMonth()+
 const dayStart=(off=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);return +d};
 const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/D);
 function daily(){return S.perDay*S.price/S.pack}
-function ms(){return MS.filter(m=>!m[4]||m[4]===S.type)}
+function ms(){return MS.filter(m=>!m[4]||(m[4]==='nc'?S.type!=='cig':m[4]===S.type))}
 function stats(){const el=Math.max(0,Date.now()-S.quit),days=el/D;return{el,days,saved:days*daily(),units:Math.floor(days*S.perDay)}}
 function streak(){let n=0;const d=new Date();d.setHours(12,0,0,0);if(!S.checkins[dkey(+d)])d.setDate(d.getDate()-1);while(S.checkins[dkey(+d)]){n++;d.setDate(d.getDate()-1)}return n}
 function goals(){return [S.goal,...S.goals].filter(g=>g&&g.price>0)}
@@ -780,7 +806,7 @@ function renderSteps(){
   checkBadges();
   const got=new Set(S.badges||[]);
   $('#badgeCard').innerHTML=`<div class="row"><h3 style="margin:0">Ženkleliai</h3><span class="muted small">${got.size} iš ${BADGES.length}</span></div><div class="bgrid">${BADGES.map(b=>`<div class="bdg ${got.has(b[0])?'on':''}"><div class="m" aria-hidden="true">${b[1]}</div>${esc(bname(b))}${got.has(b[0])?'':'<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> (dar nepasiekta)</span>'}</div>`).join('')}</div>`;
-  $('#msList').innerHTML=list.map((m,i)=>{const d=m[0]<=el,nx=i===ni;return `<div class="ms ${d?'done':nx?'next':''}"><div class="badge">${esc(m[1])}${d?'<span class="chk">✓</span>':''}</div><div><h3>${esc(m[2])}</h3><p class="${d?'':'muted'}">${esc(m[3])}</p></div></div>`}).join('');
+  $('#msList').innerHTML=list.map((m,i)=>{const d=m[0]<=el,nx=i===ni;return `<div class="ms ${d?'done':nx?'next':''}"><div class="badge">${esc(m[1])}${d?'<span class="chk">✓</span>':''}</div><div><h3>${esc(m[2])}</h3><p class="${d?'':'muted'}">${esc(m[3])}</p>${m[5]?`<details class="msd"><summary>Plačiau</summary>${m[5].map(x=>`<p><span aria-hidden="true">${x[0]}</span> ${esc(x[1])}</p>`).join('')}<p class="tip"><b>Patarimas:</b> ${esc(m[6])}</p></details>`:''}</div></div>`}).join('');
 }
 
 /* ---------- form ---------- */
