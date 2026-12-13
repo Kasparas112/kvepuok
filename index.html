@@ -455,6 +455,14 @@ html{scroll-padding-bottom:230px}
 body.lock nav{visibility:hidden}
 body.simple.cutmode nav button{font-size:14px;letter-spacing:-.3px}
 #sos a.lnk{color:#a9dcff!important}
+#sos{padding-bottom:0}
+#sos .breath{width:min(280px,72vw,38vh)}
+.sosbar{position:sticky;bottom:0;z-index:3;margin:12px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#06142af5}
+.sosrow{display:flex;gap:10px;margin-top:8px}.sosrow .btn{flex:1;min-height:52px;font-size:16px;padding-left:8px;padding-right:8px}
+#sos [data-hl] .btn{display:none!important}
+.rin .rk{font-weight:800;font-size:16px;opacity:.85}
+.heroslip{display:flex;align-items:center;justify-content:center;margin:12px auto 0;min-height:52px}
+.kept{font-weight:800}
 .cdnote{margin-top:-52px;position:relative;z-index:2;font-size:19px;text-align:center}
 .cdnote p{margin:0;font-weight:700}
 .savebar{padding-top:14px}
@@ -669,13 +677,10 @@ body.cutmode #outSeg,body.cutmode #logDlg label:has(+#outSeg),body.cdown #outSeg
       <button class="btn hot wide" id="sfSave" type="button" style="margin-top:12px" data-i18n="frSaveB"></button>
     </div>
     <div id="sp-breath" role="tabpanel">
-      <div class="seg dark" id="patSeg"></div>
       <div class="breath">
         <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" stroke="#ffffff22"/><circle id="ring" cx="60" cy="60" r="57" stroke="url(#gr)" stroke-linecap="round"/></svg>
         <div class="ball" id="ball"><div><div class="phase" id="phase"></div><div class="pcount" id="pcount"></div></div></div>
       </div>
-      <div class="row" style="justify-content:center;margin-top:6px"><button class="btn alt" id="sndB" type="button" role="switch" aria-checked="false" data-i18n-aria="sndAria"></button><label class="sw" id="vibW"><input type="checkbox" id="vibC"><span data-i18n="vibL"></span></label></div>
-      <p class="muted small" id="vibHint" hidden data-i18n="vibHintIos" style="text-align:center;margin:4px 0 0"></p>
     </div>
     <div id="sp-surf" role="tabpanel" hidden>
       <p class="muted" data-i18n="surfIntro"></p><div class="card surf"><div class="dots" id="surfDots"></div><p class="kick" id="surfN" style="margin-top:12px"></p><h3 id="surfH"></h3><p id="surfP"></p>
@@ -686,6 +691,10 @@ body.cutmode #outSeg,body.cutmode #logDlg label:has(+#outSeg),body.cdown #outSeg
       <div class="pop" id="pop"></div>
       <p class="popn" id="popN" aria-live="polite"></p>
     </div>
+    <div id="sosMore" hidden>
+      <div class="seg dark" style="margin-top:14px" id="patSeg"></div>
+      <div class="row" style="justify-content:center;margin-top:6px"><button class="btn alt" id="sndB" type="button" role="switch" aria-checked="false" data-i18n-aria="sndAria"></button><label class="sw" id="vibW"><input type="checkbox" id="vibC"><span data-i18n="vibL"></span></label></div>
+      <p class="muted small" id="vibHint" hidden data-i18n="vibHintIos" style="text-align:center;margin:4px 0 0"></p>
     <p class="kick" style="margin:16px 0 6px;font-weight:800" data-i18n="otherWays"></p>
     <div class="tabs" role="tablist" id="sosTabs">
       <button role="tab" data-tab="breath" aria-selected="true" data-i18n="tabBreath"></button>
@@ -708,8 +717,11 @@ body.cutmode #outSeg,body.cutmode #logDlg label:has(+#outSeg),body.cdown #outSeg
       <p class="small muted" id="swHint" hidden style="margin:0 0 6px;font-weight:700"></p>
       <div id="swChart"></div>
     </div>
-    <button class="btn hot wide sosend" id="sosDone" data-i18n="sosDone"></button>
-    <button class="btn alt wide sosend" type="button" data-act="slip" style="margin-top:10px" data-i18n="smokedBtn"></button>
+    </div>
+    <div class="sosbar">
+      <button class="btn hot wide sosend" id="sosDone" data-i18n="sosDone"></button>
+      <div class="sosrow"><button class="btn alt" type="button" data-act="slip" data-i18n="smokedBtn"></button><button class="btn alt" type="button" id="sosMoreB" aria-expanded="false" aria-controls="sosMore"></button></div>
+    </div>
   </div>
 </div>
 
@@ -878,6 +890,11 @@ const HEAL0=[
 ];
 function t(k,v){let s=L[k]??(LANG!=='lt'?I18N.en[k]:null)??I18N.lt[k]??k;if(v)s=s.replace(/\{(\w+)\}/g,(m,x)=>x in v?v[x]:m);return s}
 function P(k,n){const f=L[k]??(LANG!=='lt'?I18N.en[k]:null)??I18N.lt[k];if(Array.isArray(f))return pl(n,f);return f[PR.select(Math.abs(Math.floor(n)))]??f.other}
+const v6=()=>LANG==='lt'||LANG==='en';
+/* „1 cigaretė / 3 cigaretės / 10 cigarečių“; kitoms kalboms paliekama jų etiketė */
+const unitsL=n=>v6()?P('nu_'+S.type,Number.isInteger(n)?n:2):TYPES[S.type].nu;
+function keptText(el){if(!v6()||!S.resets.length||el>=3*D)return '';const d=Math.floor(S.resets.reduce((a,r)=>a+r.to-r.from,0)/D);return d>=1?t('keptT',{d:`${num.format(d)} ${P('daysAcc',d)}`}):''}
+const soonSave=st=>v6()&&qRun()&&st.saved<1&&daily()>=1;
 const tagL=x=>{const i=TAGS.indexOf(x);return i<0?x:L.tags[i]};
 const planSug=x=>{const i=TAGS.indexOf(x);return i>=0&&i<L.planSug.length?L.planSug[i]:''};
 const pct=p=>pctF.format(Math.floor(p*100)/100);
@@ -1172,8 +1189,9 @@ function heroHTML(){
   return `<div class="hrow"><p class="hello" id="hello"></p><div class="fl"><button class="iconb langb" data-act="lang" aria-label="${esc(t('langAria'))}">${IC.globe}<span>${esc(t('langH'))}</span></button></div></div>
   <button class="btn hot helpbtn" type="button" data-act="sos">${esc(t('sHelp'))}</button>
   <div class="ringbox"><svg viewBox="0 0 220 220"><circle class="tr" cx="110" cy="110" r="96"/><circle class="pr glow" id="pr" cx="110" cy="110" r="96" stroke-dasharray="${RC}" stroke-dashoffset="${RC}"/></svg>
-  <div class="rin"><b id="hD">0</b><span class="u" id="hDu"></span><span class="hms" id="hms"></span></div></div>
-  <p class="nextm"><span id="hNext"></span></p>`;
+  <div class="rin"><span class="rk" id="hRk"></span><b id="hD">0</b><span class="u" id="hDu"></span><span class="hms" id="hms"></span></div></div>
+  <p class="nextm"><span id="hNext"></span></p><p class="nextm kept" id="hKept" hidden></p>
+  ${qRun()?`<button class="btn alt heroslip" type="button" data-act="slip">${esc(t('smokedBtn'))}</button>`:''}`;
 }
 function updHero(){
   if(S.simple){updSimple();return}
@@ -1181,22 +1199,34 @@ function updHero(){
   if(document.body.classList.contains('cdown')&&Date.now()>=S.quit){show('home',1);return}
   const el=Date.now()-S.quit,T=TYPES[S.type],st=stats();
   if($('#tSaved')){
-  $('#tSaved').textContent=hasPrice()?eur.format(st.saved):'–';
+  const soon=soonSave(st);
+  $('#tSaved').textContent=hasPrice()?eur.format(soon?daily():st.saved):'–';
+  if(hasPrice())$('#tSavedL').textContent=t(soon?'willSaveL':hasLife()?'savedCur':'saved');
+  $('#tUnitsL').textContent=unitsL(st.units);
   if($('#lifeL'))$('#lifeL').textContent=lifeBlock(Math.max(0,el));
   $('#tUnits').textContent=num.format(st.units);
   if($('#tTime')){const mins=st.units*T.min;$('#tTime').textContent=mins>=60?t('hrs',{n:num.format(Math.floor(mins/60))}):t('mins',{n:num.format(mins)})}}
   if(el<0){
     const p=parts(-el),dl=Math.max(0,dnum(S.quit)-dnum(Date.now()));
-    $('#hello').textContent=t('toQuit');
+    $('#hello').textContent=t('toQuit');$('#hRk').textContent='';$('#hKept').hidden=true;
     $('#hD').textContent=num.format(dl);$('#hDu').textContent=P('days',dl);
     $('#hms').textContent=dl?'':t('lHM',{h:p.h,m:p.m});
     $('#hNext').textContent=t('prep');
     $('#pr').style.strokeDashoffset=RC;return;
   }
   const p=parts(el),list=ms(),nx=list.find(m=>m[0]>el);
-  $('#hello').textContent=t('hello',{c:cheerFor(el)});
-  $('#hD').textContent=num.format(p.d);$('#hDu').textContent=P('days',p.d);
-  $('#hms').textContent=t('lHM',{h:p.h,m:p.m});
+  const k=keptText(el);$('#hKept').textContent=k;$('#hKept').hidden=!k;
+  if(v6()){
+    /* pirmą parą rodome valandas, ne „0 dienų“ */
+    const [n,w]=p.d?[p.d,'daysAcc']:p.h?[p.h,'hoursA']:[Math.max(1,p.m),'minsA'];
+    $('#hello').textContent=cheerFor(el);$('#hRk').textContent=t('ringK');
+    $('#hD').textContent=num.format(n);$('#hDu').textContent=P(w,n);
+    $('#hms').textContent=p.d?t('lHM',{h:p.h,m:p.m}):p.h&&p.m?t('mins',{n:p.m}):'';
+  }else{
+    $('#hello').textContent=t('hello',{c:cheerFor(el)});$('#hRk').textContent='';
+    $('#hD').textContent=num.format(p.d);$('#hDu').textContent=P('days',p.d);
+    $('#hms').textContent=t('lHM',{h:p.h,m:p.m});
+  }
   $('#pr').style.strokeDashoffset=RC*(1-Math.min(1,ringPct()));
   $('#hNext').textContent=nx?t('nextMs',{m:nx[2],t:left(nx[0]-el)}):t('allMs');
   const done=list.filter(m=>m[0]<=el).length;
@@ -1222,11 +1252,11 @@ function updSimple(){
   const el=Date.now()-S.quit,st=stats();
   if(el<0){setH(big,hlT('sNoSoon','x',left(-el)));$('#sCheer').textContent=t('prep');setH($('#sSave'),esc(t('sSoonP')));setH($('#sLife'),'');setH($('#sUnits'),'');$('#sSave').style.fontSize='19px';return}
   $('#sSave').style.fontSize='';
-  setH($('#sUnits'),st.units>=1?esc(`${num.format(st.units)} ${TYPES[S.type].nu}`):'');
+  setH($('#sUnits'),st.units>=1?esc(`${num.format(st.units)} ${unitsL(st.units)}`):'');
   setH(big,hlT('sNo','x',simpleXA(el)));
-  $('#sCheer').textContent=cheerFor(el);
+  $('#sCheer').textContent=keptText(el)||cheerFor(el);$('#sCheer').classList.toggle('kept',!!keptText(el));
   if(hasPrice()){
-    setH($('#sSave'),hlT('sSaved','e',eur.format(st.saved)));
+    setH($('#sSave'),soonSave(st)?hlT('sWillSave','e',eur.format(daily())):hlT('sSaved','e',eur.format(st.saved)));
     const lf=lifeStats().saved;setH($('#sLife'),hasLife()&&lf-st.saved>.5?esc(t('sLife',{e:eur0.format(lf)})):'');
   }else{setH($('#sSave'),`<button class="lnk" type="button" data-act="setprice" style="font-size:20px;font-weight:800">${esc(t('noPriceHint'))}</button>`);setH($('#sLife'),'')}
   const done=ms().filter(m=>m[0]<=el).length;if(S.seen==null||done>S.seen){S.seen=done;save()}
@@ -1300,8 +1330,8 @@ function renderHome(){
   const T=TYPES[S.type],st=stats(),cd=!cutOn()&&Date.now()<S.quit,done=ms().filter(m=>m[0]<=st.el&&qRun()).length;
   $('#heroIn').innerHTML=heroHTML();
   let h=cd?`<div class="card cdnote"><p>${esc(t('cdP'))}</p></div>`:cutOn()?'':`<div class="tiles">
-    <div class="tile"><div class="ico g1">${IC.coin}</div><b id="tSaved"></b><small>${esc(hasPrice()?(hasLife()?t('savedCur'):t('saved')):t('noPriceTile'))}</small></div>
-    <div class="tile"><div class="ico g2">${IC.no}</div><b id="tUnits"></b><small>${esc(T.nu)}</small></div>
+    <div class="tile"><div class="ico g1">${IC.coin}</div><b id="tSaved"></b><small id="tSavedL">${esc(hasPrice()?(hasLife()?t('savedCur'):t('saved')):t('noPriceTile'))}</small></div>
+    <div class="tile"><div class="ico g2">${IC.no}</div><b id="tUnits"></b><small id="tUnitsL">${esc(unitsL(st.units))}</small></div>
     ${T.min?`<div class="tile"><div class="ico g3">${IC.clock}</div><b id="tTime"></b><small>${esc(t('tTime'))}</small></div>`:`<div class="tile"><div class="ico g4">${IC.leaf}</div><b>${done}</b><small>${esc(t('tMs'))}</small></div>`}
   </div>${hasLife()?`<p class="muted small lifeL" id="lifeL" style="text-align:center;margin:10px 0 0;font-weight:700"></p>`:''}<div style="height:16px"></div>`;
   h+=sec(banners)+sec(cutCardHTML)
@@ -1353,7 +1383,7 @@ function renderLog(){
   const L=S.log;
   let h;
   const won=L.filter(e=>!e.slip).length,avgS=L.length?num1.format(L.reduce((s,e)=>s+e.s,0)/L.length):'–';
-  const kp=`<div class="kpis"><div><b>${L.length}</b><small>${esc(t('kCravings'))}</small></div><div><b style="color:var(--ok)">${L.length?pctF.format(won/L.length):'–'}</b><small>${esc(t('kWon'))}</small></div><div><b>${avgS}</b><small>${esc(t('kAvg'))}</small></div></div>`;
+  const kp=`<div class="kpis"><div><b>${L.length}</b><small>${esc(v6()?P('cravings',L.length):t('kCravings'))}</small></div><div><b style="color:var(--ok)">${L.length?pctF.format(won/L.length):'–'}</b><small>${esc(t('kWon'))}</small></div><div><b>${avgS}</b><small>${esc(t('kAvg'))}</small></div></div>`;
   const best=Math.max(qRun()?Date.now()-S.quit:0,...S.resets.map(r=>r.to-r.from));
   const bestL=S.resets.length&&best>=D?`<p>${esc(t('best')).replace('{x}',`<b>${num.format(Math.floor(best/D))} ${esc(P('days',best/D))}</b>`)}</p>`:'';
   if(L.length<5){
@@ -1704,7 +1734,9 @@ function spawn(){
 }
 function startPop(){stopPop();popN=0;$('#popN').textContent=t('popTap');spawn();popT=setInterval(spawn,650)}
 function stopPop(){clearInterval(popT);popT=null;$('#pop').innerHTML=''}
-$('#sosTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+$('#sosTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){setTab(b.dataset.tab);$('#sos').scrollTop=0}});
+function sosMore(o){$('#sosMore').hidden=!o;const b=$('#sosMoreB');b.textContent=t(o?'sosLessB':'sosMoreB');b.setAttribute('aria-expanded',o)}
+$('#sosMoreB').onclick=()=>{const o=$('#sosMore').hidden;sosMore(o);if(o)$('#sosMore').scrollIntoView({behavior:rm()?'auto':'smooth'});else $('#sos').scrollTop=0};
 $('#patSeg').addEventListener('change',e=>{pat=e.target.value;S.pat=pat;save();resetBall();sosTick()});
 /* craving wave */
 const SOSTOOLS=['breath','surf','pop'],TOOLK={breath:'tabBreath',surf:'tabSurf',pop:'tabPop'};
@@ -1739,7 +1771,7 @@ function openSos(){
   pat=PATS[S.pat]?S.pat:'calm';$('#p-'+pat).checked=true;
   $('#sosT').textContent=t('sosT');sosSubR();$('#sosT').dataset.done='';
   surfI=0;renderSurf();
-  $('#sosFriend').innerHTML=sosFriendHTML();$('#sosTop').innerHTML=sosTopHTML();$('#sosFrForm').hidden=true;$('#sos [data-act=slip]').hidden=!qRun();$('#vibC').checked=!!S.vib;sndBtn();
+  $('#sosFriend').innerHTML=sosFriendHTML();$('#sosFriend').hidden=!frNum();sosMore(false);$('#sosTop').innerHTML=sosTopHTML();$('#sosFrForm').hidden=true;$('#sos [data-act=slip]').hidden=!qRun();$('#vibC').checked=!!S.vib;sndBtn();
   const bt=bestTool();$('#swHint').hidden=!bt;if(bt)$('#swHint').textContent=t('swBest',{x:t(TOOLK[bt])});
   sosSm=[];sosU={};sosCur=null;sosSince=Date.now();sosAct=true;swDue=null;
   sosStart=Date.now();openDlg('#sos','#sosX');setTab('breath');swRender();
@@ -1759,7 +1791,7 @@ let shFile=null,shText='';
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 async function shareCard(){
   const st=stats(),T=TYPES[S.type],d=Math.floor(st.el/D);
-  shText=t('shText',{n:num.format(d),days:P('daysAcc',d),e:eur0.format(st.saved),u:num.format(st.units),nu:T.nu});
+  shText=t('shText',{n:num.format(d),days:P('daysAcc',d),e:eur0.format(st.saved),u:num.format(st.units),nu:unitsL(st.units)});
   $('#shImg').removeAttribute('src');$('#shShare').hidden=true;
   openDlg('#shareDlg');
   try{await Promise.race([document.fonts.load('900 100px Figtree'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
@@ -1777,7 +1809,7 @@ async function shareCard(){
   x.font=`800 52px ${F}`;x.fillText(P('days',d),540,710,900);
   x.fillStyle='rgba(255,255,255,.94)';rr(x,80,930,920,240,48);x.fill();
   x.fillStyle='#ff5a3c';x.font=`900 74px ${F}`;x.fillText(eur0.format(st.saved),310,1045,420);x.fillText(num.format(st.units),770,1045,420);
-  x.fillStyle='#4f6878';x.font=`700 36px ${F}`;x.fillText(t('saved'),310,1105,420);x.fillText(T.nu,770,1105,420);
+  x.fillStyle='#4f6878';x.font=`700 36px ${F}`;x.fillText(t('saved'),310,1105,420);x.fillText(unitsL(st.units),770,1105,420);
   x.fillStyle='#e3eef6';x.fillRect(538,970,4,160);
   x.fillStyle='#0b2233';x.font=`900 46px ${F}`;x.fillText('Kvėpuok',540,1270);
   cv.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b);$('#shImg').src=u;$('#shDl').href=u;$('#shDl').download=`kvepuok-${d}-d.png`;
@@ -1941,6 +1973,8 @@ Object.assign(I18N.en,{"vibHintIos": "iPhone: short taps as you breathe in and o
 /* ---------- v11 ---------- */
 Object.assign(I18N.lt,{"cutLogT": "Užrašyta. Ačiū, kad skaičiuoji sąžiningai.", "cutOver": "Šiandien riba jau pasiekta. Pabandyk atidėti kitą.", "cutUndo": "Atšaukti paskutinę", "cutZero": "Šiandien – be cigarečių. Tu gali!", "cutPerL_cig": "Kiek cigarečių dabar surūkai per dieną?", "cutPerL_heat": "Kiek lazdelių dabar surūkai per dieną?", "cutPerL_vape": "Kiek kapsulių ar skysčio buteliukų sunaudoji per dieną?", "obCutQ": "Kiek dabar surūkai per dieną?", "qType": "Ką rūkai arba rūkei?", "qQuit": "Metimo diena", "navSos": "Padėk", "sosAria": "Noriu rūkyti – padėk", "nowK": "Nerūkai jau {d}", "cutQDPast": "Metimo diena buvo {d}", "cutQDP2": "Skaičiavimas prasidės tik tada, kai paspausi mygtuką.", "cutMsP": "Kol mažini, pasiekimus gausi už užrašytus norus.", "cdP": "Skaičiavimas prasidės pačią metimo dieną. Kol laukiame, užsirašyk savo priežastis ir susipažink su pagalbos mygtuku.", "eQuitOver": "Ši diena per ankstyva, nes persidengtų su ankstesniu laikotarpiu (iki {d}). Pasirink vėlesnę dieną.", "qEndCutH": "Baigti mažinimą?", "qEndCutP": "Pasirinkta metimo diena jau atėjo. Mažinimo planas baigsis, o skaitiklis „Nerūkai jau“ prasidės nuo tos dienos.", "qFutH": "Perkelti metimo dieną į ateitį?", "qFutP": "Dabartinis skaitiklis „Nerūkai jau“ bus nunulintas, serija nutrūks (bendri rezultatai liks).", "perCutH": "Keisti kiekį per dieną?", "perCutP": "Mažinimo planas bus perskaičiuotas nuo šiandien. Jau sutaupyta suma išliks.", "chgYes": "Taip, keisti", "cutRepH": "Pradėti naują mažinimo planą?", "cutRepP": "Ankstesnio mažinimo istorija bus pakeista nauja.", "cutRepYes": "Taip, pradėti"});
 Object.assign(I18N.en,{"cutLogT": "Logged. Thanks for keeping an honest count.", "cutOver": "Today's limit is already reached. Try to put the next one off.", "cutUndo": "Undo last", "cutZero": "Today – no cigarettes. You can do it!", "cutPerL_cig": "How many cigarettes do you smoke per day now?", "cutPerL_heat": "How many sticks do you use per day now?", "cutPerL_vape": "How many pods or bottles of liquid do you use per day?", "obCutQ": "How many do you smoke per day now?", "qType": "What do you smoke, or did you smoke?", "qQuit": "Quit day", "navSos": "Help me", "sosAria": "I want to smoke – help me", "nowK": "Smoke-free for {d}", "cutQDPast": "Quit day was {d}", "cutQDP2": "Counting starts only when you press the button.", "cutMsP": "While you cut down, you earn badges for logged cravings.", "cdP": "Counting starts on quit day itself. Until then, write down your reasons and get to know the help button.", "eQuitOver": "This day is too early, it would overlap an earlier period (until {d}). Pick a later day.", "qEndCutH": "End cutting down?", "qEndCutP": "The quit day you chose has already come. The cut-down plan will end and the smoke-free counter will start from that day.", "qFutH": "Move quit day to the future?", "qFutP": "The current smoke-free counter will be reset and the streak will end (your totals stay).", "perCutH": "Change the amount per day?", "perCutP": "The cut-down plan will be recalculated from today. What you have already saved stays.", "chgYes": "Yes, change", "cutRepH": "Start a new cut-down plan?", "cutRepP": "The history of your earlier cut-down will be replaced.", "cutRepYes": "Yes, start"});
+Object.assign(I18N.lt,{"sosMoreB":"Daugiau pagalbos","sosLessB":"Mažiau","ringK":"Nerūkai jau","hoursA":["valandą","valandas","valandų"],"minsA":["minutę","minutes","minučių"],"sWillSave":"Per parą sutaupysi {e}","willSaveL":"sutaupysi per parą","keptT":"Anksčiau jau nerūkei {d}. Tai niekur nedingo.","nu_cig":["cigaretė nesurūkyta","cigaretės nesurūkytos","cigarečių nesurūkyta"],"nu_heat":["lazdelė nesunaudota","lazdelės nesunaudotos","lazdelių nesunaudota"],"nu_vape":["kapsulė nesunaudota","kapsulės nesunaudotos","kapsulių nesunaudota"]});
+Object.assign(I18N.en,{"sosMoreB":"More help","sosLessB":"Less","ringK":"Smoke-free for","hoursA":{"one":"hour","other":"hours"},"minsA":{"one":"minute","other":"minutes"},"sWillSave":"You will save {e} a day","willSaveL":"you will save a day","keptT":"You already had {d} smoke-free. That still counts.","nu_cig":{"one":"cigarette not smoked","other":"cigarettes not smoked"},"nu_heat":{"one":"stick not used","other":"sticks not used"},"nu_vape":{"one":"pod not used","other":"pods not used"}});
 const tA=k=>L[k]??(LANG!=='lt'?I18N.en[k]:null)??I18N.lt[k];
 const hmF=ts=>new Intl.DateTimeFormat(LOC,{hour:'2-digit',minute:'2-digit'}).format(ts);
 const dF=ts=>new Intl.DateTimeFormat(LOC,{month:'long',day:'numeric'}).format(ts);
@@ -2005,7 +2039,7 @@ function cutMainHTML(){
   <div class="track cbar" role="progressbar" aria-valuemin="0" aria-valuemax="${mx}" aria-valuenow="${Math.min(n,mx)}" aria-label="${esc(t('cutBarA',{x:n,y:lim}))}"><i class="${over?'over':''}" style="width:${lim>0?Math.min(100,n/lim*100):(n?100:0)}%"></i></div>
   <button class="btn hot sbtn" type="button" data-x="cutplus">${esc(t('cutPlus'))}</button>
   <div class="crow2"><p class="cnext" id="cutNext">${esc(cutNextText())}</p>${n?`<button class="lnk cundo" type="button" data-x="cutundo">${esc(t('cutUndo'))}</button>`:''}</div>${msg}
-  ${sv>.004?`<p class="cs2">${mk('cutSavedL',{e:eur.format(sv)})}</p>`:''}${av>=1&&S.type!=='vape'?`<p class="cs2 cdl">${esc(num.format(av)+' '+TYPES[S.type].nu)}</p>`:''}<p class="cs2 cdl">${esc(t('cutDaysLeft',{n:cutDaysLeft()}))}</p></div>`;
+  ${sv>.004?`<p class="cs2">${mk('cutSavedL',{e:eur.format(sv)})}</p>`:''}${av>=1&&S.type!=='vape'?`<p class="cs2 cdl">${esc(num.format(av)+' '+unitsL(av))}</p>`:''}<p class="cs2 cdl">${esc(t('cutDaysLeft',{n:cutDaysLeft()}))}</p></div>`;
 }
 const cutReadyBtn=()=>`<button class="btn alt wide cutready" type="button" data-x="cutready" style="margin-top:12px">${esc(t('cutReadyB'))}</button>`;
 const cutHelpBtn=()=>`<button class="btn sbtn2 wide" type="button" data-act="sos">${esc(t('sHelp'))}</button>`;
@@ -2140,7 +2174,7 @@ $('#sfSave').onclick=()=>{
   const ph=$('#sfP').value.replace(/[^\d+]/g,'');
   if(ph.replace(/\D/g,'').length<5){$('#sfErr').textContent=t('frBad');$('#sfP').classList.add('bad');$('#sfP').focus();return}
   S.friend={name:$('#sfN').value.trim(),phone:$('#sfP').value.trim()};save();$('#sosFrForm').hidden=true;
-  $('#sosFriend').innerHTML=sosFriendHTML();$('#sosTop').innerHTML=sosTopHTML();fillX();toast(t('frSaved'));
+  $('#sosFriend').innerHTML=sosFriendHTML();$('#sosFriend').hidden=false;$('#sosTop').innerHTML=sosTopHTML();fillX();toast(t('frSaved'));
 };
 $('#sfP').addEventListener('input',()=>{$('#sfErr').textContent='';$('#sfP').classList.remove('bad')});
 function fillX(){if(!S)return;$('#frN').value=S.friend?.name||'';$('#frP').value=S.friend?.phone||''}
@@ -2328,7 +2362,7 @@ function calTool(){
 let mtRaf=0;
 function mtTool(){
   const st=stats(),n=Date.now()<S.quit?0:st.units,T=TYPES[S.type],k=Math.max(1,Math.ceil(n/350));
-  $('#toolB').innerHTML=`<div class="card" style="text-align:center"><b style="font-size:44px;font-weight:900;line-height:1">${num.format(n)}</b><p class="muted" style="margin:4px 0 10px">${esc(T.nu)}</p><canvas id="mtC" aria-hidden="true"></canvas>${n?(k>1?`<p class="muted small" style="margin:8px 0 0">${esc(t('mtScale',{k:num.format(k)}))}</p>`:''):`<p class="muted" style="margin:8px 0 0">${esc(t('mtZero'))}</p>`}<button class="btn alt" data-x="mtre" style="margin-top:10px">↻ ${esc(t('mtAgain'))}</button></div>`;
+  $('#toolB').innerHTML=`<div class="card" style="text-align:center"><b style="font-size:44px;font-weight:900;line-height:1">${num.format(n)}</b><p class="muted" style="margin:4px 0 10px">${esc(unitsL(n))}</p><canvas id="mtC" aria-hidden="true"></canvas>${n?(k>1?`<p class="muted small" style="margin:8px 0 0">${esc(t('mtScale',{k:num.format(k)}))}</p>`:''):`<p class="muted" style="margin:8px 0 0">${esc(t('mtZero'))}</p>`}<button class="btn alt" data-x="mtre" style="margin-top:10px">↻ ${esc(t('mtAgain'))}</button></div>`;
   mtRun(Math.ceil(n/k));
 }
 function mtRun(cnt){
