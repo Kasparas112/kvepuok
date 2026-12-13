@@ -134,7 +134,7 @@ textarea{min-height:110px;resize:vertical}
 .bar i{display:block;height:18px;border-radius:9px;background:linear-gradient(90deg,#5bb8ff,#2f6bff);min-width:4px}
 .bar i.top{background:linear-gradient(90deg,#ffb23f,#ff5a3c)}
 .bar b{text-align:end}
-.entry{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .entry:last-child{border:0}
 .lvl{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;color:#fff;font-size:18px}
 .x{min-width:44px;min-height:44px;border:0;background:none;color:var(--mut);font-size:20px;border-radius:12px}
@@ -455,6 +455,10 @@ html{scroll-padding-bottom:230px}
 body.lock nav{visibility:hidden}
 body.simple.cutmode nav button{font-size:14px;letter-spacing:-.3px}
 #sos a.lnk{color:#a9dcff!important}
+.logadd{margin:14px 0 16px;min-height:64px;font-size:19px}
+.logsum{margin:0;font-size:19px;line-height:1.45}
+#plansB{min-height:56px;margin-bottom:12px}
+.pill.ok{background:#17a36a22}
 #sos{padding-bottom:0}
 #sos .breath{width:min(280px,72vw,38vh)}
 .sosbar{position:sticky;bottom:0;z-index:3;margin:12px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#06142af5}
@@ -518,11 +522,13 @@ body.cutmode #outSeg,body.cutmode #logDlg label:has(+#outSeg),body.cdown #outSeg
 <section class="view" id="v-home" hidden></section>
 
 <section class="view" id="v-log" hidden>
-  <div class="row" style="margin-top:env(safe-area-inset-top)"><h2 style="margin:0" data-i18n="logH">Norų žurnalas</h2><button class="btn hot" id="addLog" data-i18n="addLog">+ Užėjo noras</button></div>
-  <p class="muted" style="margin-top:8px" data-i18n="logIntro"></p>
-  <div class="card" id="insights"></div>
-  <div class="card" id="plansCard"></div>
-  <div class="card"><h3 data-i18n="entriesH">Įrašai</h3><div id="entries"></div></div>
+  <h2 style="margin:0;margin-top:env(safe-area-inset-top)" data-i18n="logH">Kada norisi rūkyti</h2>
+  <p class="muted" id="logIntroP" style="margin:8px 0 0" data-i18n="logIntro"></p>
+  <button class="btn hot wide logadd" id="addLog" data-i18n="addLog">Noriu užrašyti norą rūkyti</button>
+  <div class="card" id="insights" hidden></div>
+  <div class="card" id="entriesCard" hidden><h3 data-i18n="entriesH">Įrašai</h3><div id="entries"></div></div>
+  <button class="btn alt wide" id="plansB" type="button" aria-expanded="false" aria-controls="plansCard" data-i18n="plansOpenB"></button>
+  <div class="card" id="plansCard" hidden></div>
 </section>
 
 <section class="view" id="v-steps" hidden>
@@ -632,7 +638,6 @@ body.cutmode #outSeg,body.cutmode #logDlg label:has(+#outSeg),body.cdown #outSeg
       <div id="bakBox" hidden style="margin-top:10px"><button class="btn alt" id="bRestoreBak" type="button"></button></div>
     </div></details>
     <details class="acc" id="acc-health"><summary data-i18n="setHealth"></summary><div class="accb">
-      <h3 data-i18n="helpH"></h3>
       <p data-i18n="helpP"></p>
       <ul>
         <li data-i18n-html="helpGp"></li>
@@ -730,16 +735,18 @@ body.cutmode #outSeg,body.cutmode #logDlg label:has(+#outSeg),body.cdown #outSeg
   <div class="sheet">
     <div class="row"><h2 id="logT" style="margin:0" data-i18n="logT"></h2><button class="x" data-close data-i18n-aria="close">✕</button></div>
     <p class="fok" id="logR" role="status" aria-live="polite" style="margin:8px 0 0"></p>
-    <label data-i18n="qStr"></label>
-    <div class="seg" id="strSeg"></div>
     <label data-i18n="qTag"></label>
     <div class="seg" id="tagSeg"></div>
     <label data-i18n="qOut"></label>
     <div class="seg" id="outSeg"></div>
+    <details id="logMore"><summary data-i18n="logMoreS"></summary>
+    <label data-i18n="qStr"></label>
+    <div class="seg" id="strSeg"></div>
     <div class="grid2">
       <div><label for="logWhen" data-i18n="when"></label><select id="logWhen"><option value="0" data-i18n="when0"></option><option value="15" data-i18n="when15"></option><option value="60" data-i18n="when60"></option><option value="180" data-i18n="when180"></option><option value="480" data-i18n="when480"></option></select></div>
       <div><label for="logNote" data-i18n="note"></label><input id="logNote" type="text" data-i18n-ph="optional"></div>
     </div>
+    </details>
     <button class="btn hot wide" id="logSave" style="margin-top:18px" data-i18n="save"></button>
   </div>
 </div>
@@ -1386,26 +1393,31 @@ function renderLog(){
   const kp=`<div class="kpis"><div><b>${L.length}</b><small>${esc(v6()?P('cravings',L.length):t('kCravings'))}</small></div><div><b style="color:var(--ok)">${L.length?pctF.format(won/L.length):'–'}</b><small>${esc(t('kWon'))}</small></div><div><b>${avgS}</b><small>${esc(t('kAvg'))}</small></div></div>`;
   const best=Math.max(qRun()?Date.now()-S.quit:0,...S.resets.map(r=>r.to-r.from));
   const bestL=S.resets.length&&best>=D?`<p>${esc(t('best')).replace('{x}',`<b>${num.format(Math.floor(best/D))} ${esc(P('days',best/D))}</b>`)}</p>`:'';
-  if(L.length<5){
-    h=`<h3>${esc(t('patternsH'))}</h3>${kp}${bestL}<p class="muted" style="margin:0">${esc(t('need5'))}</p><div class="track"><i style="width:${L.length*20}%"></i></div><p class="small muted" style="margin:0">${esc(t('of5',{n:L.length}))}</p>`;
-  }else{
+  const many=L.length>=5,wave=waveHTML();
+  let top='',more='';
+  if(many){
     const bc=Array(8).fill(0);L.forEach(e=>bc[Math.floor(new Date(e.t).getHours()/3)]++);
     const tc={};L.forEach(e=>e.tags.forEach(t=>tc[t]=(tc[t]||0)+1));
     const tags=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,6);
     const bi=bc.indexOf(Math.max(...bc));
     const now=Date.now(),w1=L.filter(e=>e.t>now-7*D),w0=L.filter(e=>e.t<=now-7*D&&e.t>now-14*D);
     const avg=a=>a.length?a.reduce((s,e)=>s+e.s,0)/a.length:0,f1=n=>num1.format(n);
-    h=`<h3>${esc(t('patternsH'))}</h3>${kp}${bestL}<p>${esc(t('mostTime')).replace('{r}',`<b>${esc(t('hoursR',{r:BL[bi]}))}</b>`)}${tags[0]?esc(t('mostTag')).replace('{t}',`<b>${esc(low(tagL(tags[0][0])))}</b>`):''}${/^(zh|ja)$/.test(LANG)?'。':'.'}</p>
-    ${w0.length&&w1.length?`<p>${esc(t('avg7')).replace('{a}',`<b>${f1(avg(w1))}</b>`).replace('{b}',f1(avg(w0)))}${avg(w1)<avg(w0)?' '+esc(t('weaker')):''}</p>`:''}
+    top=`<p class="logsum">${esc(t('mostTime')).replace('{r}',`<b>${esc(t('hoursR',{r:BL[bi]}))}</b>`)}${tags[0]?esc(t('mostTag')).replace('{t}',`<b>${esc(low(tagL(tags[0][0])))}</b>`):''}${/^(zh|ja)$/.test(LANG)?'。':'.'}</p>`;
+    more=`${kp}${bestL}${w0.length&&w1.length?`<p>${esc(t('avg7')).replace('{a}',`<b>${f1(avg(w1))}</b>`).replace('{b}',f1(avg(w0)))}${avg(w1)<avg(w0)?' '+esc(t('weaker')):''}</p>`:''}
     <p class="kick" style="margin-top:14px">${esc(t('hoursK'))}</p>${bars(BL.map((b,i)=>[b,bc[i]]))}
     ${tags.length?`<p class="kick" style="margin-top:14px">${esc(t('tagsK'))}</p>${bars(tags.map(([k,n])=>[tagL(k),n]))}`:''}`;
   }
-  $('#insights').innerHTML=h+waveHTML();
+  const ins=$('#insights'),wasOpen=!!ins.querySelector('details[open]');
+  ins.hidden=!many&&!wave;
+  ins.innerHTML=top+(more||wave?`<details${wasOpen?' open':''}><summary>${esc(t('patternsH'))}</summary>${more}${wave}</details>`:'');
+  $('#logIntroP').hidden=many;
+  $('#entriesCard').hidden=!L.length;
   renderPlans();
   const fmt=new Intl.DateTimeFormat(LOC,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
   const sorted=[...L].sort((a,b)=>b.t-a.t);
-  $('#entries').innerHTML=L.length?sorted.slice(0,100).map(e=>`<div class="entry"><div class="lvl" style="background:${LV[e.s-1]}">${e.s}</div><div><b>${esc(fmt.format(e.t))}</b><div>${e.slip?`<span class="pill slip">${esc(t('slipped'))}</span>`:''}${e.r?`<span class="pill">${esc(t('swPill',{a:e.r[0],b:e.r[1]}))}</span>`:''}${e.tags.map(g=>`<span class="pill">${esc(tagL(g))}</span>`).join('')}</div>${e.note?`<p class="muted small" style="margin:4px 0 0">${esc(e.note)}</p>`:''}</div><button class="x" data-del="${e.t}" aria-label="${esc(t('delEntry'))}">✕</button></div>`).join('')+(L.length>100?`<p class="muted small" style="margin:10px 0 0">${esc(t('last100',{n:L.length}))}</p>`:'')
-    :`<svg class="empty" viewBox="0 0 200 120" aria-hidden="true"><circle cx="152" cy="36" r="20" fill="#ffd166"/><use href="#cl" x="14" y="16" width="96" height="48" fill="var(--line)"/><rect x="62" y="46" width="78" height="64" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-width="4"/><path d="M78 66h46M78 80h34M78 94h20" stroke="#5bb8ff" stroke-width="5" stroke-linecap="round"/></svg><p class="muted" style="margin:0;text-align:center">${esc(t('emptyLog'))}</p>`;
+  const when=ts=>v6()&&dkey(ts)===dkey(Date.now())?`${t('todayK')} ${hmF(ts)}`:fmt.format(ts);
+  const str=v=>v6()?t(v<3?'sWeak':v>3?'sStrong':'sMid'):`${v}/5`;
+  $('#entries').innerHTML=sorted.slice(0,100).map(e=>`<div class="entry"><div><b>${esc(when(e.t))}</b><div><span class="pill ${e.slip?'slip':'ok'}">${esc(t(e.slip?'slipped':'won'))}</span><span class="pill">${esc(str(e.s))}</span>${e.r?`<span class="pill">${esc(t('swPill',{a:e.r[0],b:e.r[1]}))}</span>`:''}${e.tags.map(g=>`<span class="pill">${esc(tagL(g))}</span>`).join('')}</div>${e.note?`<p class="muted small" style="margin:4px 0 0">${esc(e.note)}</p>`:''}</div><button class="x" data-del="${e.t}" aria-label="${esc(t('delEntry'))}">✕</button></div>`).join('')+(L.length>100?`<p class="muted small" style="margin:10px 0 0">${esc(t('last100',{n:L.length}))}</p>`:'');
 }
 function waveHTML(){
   if(S.sos.length<3)return '';
@@ -1630,7 +1642,7 @@ function openLog(r){
   pendingR=r||null;$('#logR').textContent=r?rtxt(r):'';
   $('#s3').checked=true;$('#o0').checked=true;$('#logWhen').value='0';
   $$('#tagSeg input').forEach(c=>c.checked=false);
-  $('#logNote').value='';openDlg('#logDlg','#s3');
+  $('#logNote').value='';$('#logMore').open=false;openDlg('#logDlg','#g0');
 }
 $('#logSave').onclick=()=>{
   const slip=$('#o1').checked,tags=$$('#tagSeg input:checked').map(c=>c.value);
@@ -1688,7 +1700,7 @@ function doSlipReset(){
   show('home');
   toast(t('slipResetT')+(wasCut?' '+t('cutSlipOff'):''),[t('undo'),()=>{const i=S.resets.indexOf(r);if(i>=0)S.resets.splice(i,1);if(fresh){const j=S.log.indexOf(en);if(j>=0)S.log.splice(j,1)}S.quit=prev;S.seen=prevSeen;if(wasCut){S.cut.on=1;S.cut.fin=prevFin}save();show(view,1);toast(t('slipUndoT'))},10000]);
 }
-$('#slipPlan').onclick=()=>{closeDlg('#slipDlg');show('log');const s=$('#pTag');if(s){s.value=slipTag;s.dispatchEvent(new Event('change',{bubbles:true}));$('#plansCard').scrollIntoView({behavior:rm()?'auto':'smooth'});setTimeout(()=>$('#pAct').focus(),300)}};
+$('#slipPlan').onclick=()=>{closeDlg('#slipDlg');show('log');showPlans(true);const s=$('#pTag');if(s){s.value=slipTag;s.dispatchEvent(new Event('change',{bubbles:true}));$('#plansCard').scrollIntoView({behavior:rm()?'auto':'smooth'});setTimeout(()=>$('#pAct').focus(),300)}};
 
 /* ---------- SOS ---------- */
 const ring=$('#ring'),C=2*Math.PI*57;ring.style.strokeDasharray=C;
@@ -1849,6 +1861,8 @@ function go(v){
 }
 $$('nav button[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('#addLog').onclick=()=>openLog();
+function showPlans(o){$('#plansCard').hidden=!o;$('#plansB').setAttribute('aria-expanded',o)}
+$('#plansB').onclick=()=>{const o=$('#plansCard').hidden;showPlans(o);if(o)$('#plansCard').scrollIntoView({behavior:rm()?'auto':'smooth',block:'nearest'})};
 function doPledge(v){const k=dkey(Date.now()),first=!S.checkins[k];S.checkins[k]=v;save();show('home',1);if(first){const sk=streak();toast(sk>1?t('pledgeStreakT',{n:num.format(sk),days:P('days',sk)}):t('pledge1T'));if(sk>1&&sk%7===0)confetti()}}
 document.addEventListener('click',e=>{
   const tg=e.target;
@@ -1975,6 +1989,8 @@ Object.assign(I18N.lt,{"cutLogT": "Užrašyta. Ačiū, kad skaičiuoji sąžinin
 Object.assign(I18N.en,{"cutLogT": "Logged. Thanks for keeping an honest count.", "cutOver": "Today's limit is already reached. Try to put the next one off.", "cutUndo": "Undo last", "cutZero": "Today – no cigarettes. You can do it!", "cutPerL_cig": "How many cigarettes do you smoke per day now?", "cutPerL_heat": "How many sticks do you use per day now?", "cutPerL_vape": "How many pods or bottles of liquid do you use per day?", "obCutQ": "How many do you smoke per day now?", "qType": "What do you smoke, or did you smoke?", "qQuit": "Quit day", "navSos": "Help me", "sosAria": "I want to smoke – help me", "nowK": "Smoke-free for {d}", "cutQDPast": "Quit day was {d}", "cutQDP2": "Counting starts only when you press the button.", "cutMsP": "While you cut down, you earn badges for logged cravings.", "cdP": "Counting starts on quit day itself. Until then, write down your reasons and get to know the help button.", "eQuitOver": "This day is too early, it would overlap an earlier period (until {d}). Pick a later day.", "qEndCutH": "End cutting down?", "qEndCutP": "The quit day you chose has already come. The cut-down plan will end and the smoke-free counter will start from that day.", "qFutH": "Move quit day to the future?", "qFutP": "The current smoke-free counter will be reset and the streak will end (your totals stay).", "perCutH": "Change the amount per day?", "perCutP": "The cut-down plan will be recalculated from today. What you have already saved stays.", "chgYes": "Yes, change", "cutRepH": "Start a new cut-down plan?", "cutRepP": "The history of your earlier cut-down will be replaced.", "cutRepYes": "Yes, start"});
 Object.assign(I18N.lt,{"sosMoreB":"Daugiau pagalbos","sosLessB":"Mažiau","ringK":"Nerūkai jau","hoursA":["valandą","valandas","valandų"],"minsA":["minutę","minutes","minučių"],"sWillSave":"Per parą sutaupysi {e}","willSaveL":"sutaupysi per parą","keptT":"Anksčiau jau nerūkei {d}. Tai niekur nedingo.","nu_cig":["cigaretė nesurūkyta","cigaretės nesurūkytos","cigarečių nesurūkyta"],"nu_heat":["lazdelė nesunaudota","lazdelės nesunaudotos","lazdelių nesunaudota"],"nu_vape":["kapsulė nesunaudota","kapsulės nesunaudotos","kapsulių nesunaudota"]});
 Object.assign(I18N.en,{"sosMoreB":"More help","sosLessB":"Less","ringK":"Smoke-free for","hoursA":{"one":"hour","other":"hours"},"minsA":{"one":"minute","other":"minutes"},"sWillSave":"You will save {e} a day","willSaveL":"you will save a day","keptT":"You already had {d} smoke-free. That still counts.","nu_cig":{"one":"cigarette not smoked","other":"cigarettes not smoked"},"nu_heat":{"one":"stick not used","other":"sticks not used"},"nu_vape":{"one":"pod not used","other":"pods not used"}});
+Object.assign(I18N.lt,{"navLog":"Norai","logH":"Kada norisi rūkyti","addLog":"Noriu užrašyti norą rūkyti","logIntro":"Kai užsinorėsi rūkyti, paspausk mygtuką. Po 5 kartų parodysiu, kada norisi dažniausiai.","mostTime":"Dažniausiai norisi rūkyti {r}","patternsH":"Daugiau skaičių","plansOpenB":"Ką darysiu, kai vėl užsinorėsiu?","logT":"Noriu rūkyti","qTag":"Kas vyko?","qOut":"Ar surūkei?","logMoreS":"Daugiau (stiprumas, laikas, pastaba)","setHealth":"Pagalba metant rūkyti","sWeak":"Silpnas noras","sMid":"Vidutinis noras","sStrong":"Stiprus noras"});
+Object.assign(I18N.en,{"navLog":"Cravings","logH":"When you want to smoke","addLog":"Log a craving to smoke","logIntro":"When you want to smoke, tap the button. After 5 times I will show when it happens most.","mostTime":"You mostly want to smoke at {r}","patternsH":"More numbers","plansOpenB":"What will I do next time?","logT":"I want to smoke","qTag":"What was happening?","qOut":"Did you smoke?","logMoreS":"More (strength, time, note)","setHealth":"Help to quit smoking","sWeak":"Weak craving","sMid":"Medium craving","sStrong":"Strong craving"});
 const tA=k=>L[k]??(LANG!=='lt'?I18N.en[k]:null)??I18N.lt[k];
 const hmF=ts=>new Intl.DateTimeFormat(LOC,{hour:'2-digit',minute:'2-digit'}).format(ts);
 const dF=ts=>new Intl.DateTimeFormat(LOC,{month:'long',day:'numeric'}).format(ts);
