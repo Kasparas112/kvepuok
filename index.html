@@ -1021,6 +1021,7 @@ function hlT(k,p,v){const q='\u0001';return esc(t(k,{[p]:q})).replace(q,`<span c
 function renderSimple(){
   $('#heroIn').innerHTML='';
   $('#v-home').innerHTML=`<div class="shome"><div class="stop"><button class="iconb langb" type="button" data-act="lang" aria-label="${esc(t('langAria'))}">${IC.globe}<span>${esc(t('langH'))}</span></button></div>
+  ${banners()}
   <div class="smid"><p class="scheer" id="sCheer"></p><h1 class="sbig" id="sBig"></h1><p class="ssave" id="sSave"></p></div>
   <div class="sbtns"><button class="btn hot sbtn" type="button" data-act="sos">${esc(t('sHelp'))}</button><button class="btn alt sbtn2" type="button" data-act="slip">${esc(t('smokedBtn'))}</button><button class="lnk smore" type="button" data-act="advanced">${esc(t('sMoreFn'))}</button></div></div>`;
   updSimple();
