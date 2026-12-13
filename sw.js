@@ -1,4 +1,4 @@
-const C='kvepuok-v15',F=['./','index.html','course/lt.json','course/en.json','manifest.json','icon-192.png','icon-512.png','icon-180.png','icon-maskable-192.png','icon-maskable-512.png','vendor/jszip.min.js','fonts/figtree-latin.woff2','fonts/figtree-latin-ext.woff2'];
+const C='kvepuok-v16',F=['./','index.html','course/lt.json','course/en.json','manifest.json','icon-192.png','icon-512.png','icon-180.png','icon-maskable-192.png','icon-maskable-512.png','vendor/jszip.min.js','fonts/figtree-latin.woff2','fonts/figtree-latin-ext.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 /* every successful same-origin GET (index.html, i18n/*.json, course/*.json, ...) is cached at runtime, so a language used once also works offline */
