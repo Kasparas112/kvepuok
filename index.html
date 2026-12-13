@@ -438,6 +438,39 @@ details.sbn p{margin:4px 0 8px;font-size:15px}
 .advhint{margin-bottom:12px}
 .lifeL{white-space:pre-line}
 .types label small{font-size:15px}
+/* ---------- v9: reduction path ---------- */
+html{scroll-padding-bottom:230px}
+.savebar{padding-top:14px}
+#f{padding-bottom:12px}
+.shome.cuth{justify-content:flex-start;gap:12px;padding-bottom:12px}
+.cutmain{text-align:center}
+.cbig{font-size:clamp(28px,8vw,42px)!important;line-height:1.15;margin:0 0 12px;overflow-wrap:anywhere}
+.cutmain .btn,.qd .btn{width:100%}
+.cbar{height:18px;margin:0 0 16px}
+.cbar i.over{background:linear-gradient(90deg,var(--accD),var(--accD2))}
+.crow2{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;min-height:44px}
+.cnext{font-size:19px;font-weight:800;margin:0}
+.cnext:empty{display:none}
+.cundo{min-height:44px;font-size:17px;padding:0 10px}
+.cmsg{margin:10px 0 0;padding:14px;border-radius:18px;background:var(--bg);font-size:18px;font-weight:700}
+.cmsg p{margin:0 0 10px}.cmsg p:last-child{margin:0}
+.cs2{font-size:21px;font-weight:800;margin:10px 0 0}
+.cs2 .hl{color:var(--ok)}
+.cdl{color:var(--mut)}
+.cutcard{padding:20px 18px}
+.shome.cuth .card{margin-bottom:0}
+body.cutmode [data-act=slip]{display:none!important}
+body.cutmode #outSeg,body.cutmode #logDlg label:has(+#outSeg){display:none}
+.qd{display:flex;flex-direction:column;gap:14px;justify-content:center;text-align:center;min-height:min(72vh,600px)}
+.shome.qd{justify-content:center}
+.qdi{font-size:64px;line-height:1}
+.chr{display:grid;grid-template-columns:118px 1fr 50px;gap:8px;white-space:nowrap;align-items:center;margin:6px 0;font-size:16px}
+.chr b{text-align:end}
+.chb{position:relative;display:block;height:14px;background:var(--line);border-radius:8px;overflow:hidden}
+.chb i{display:block;height:100%;background:var(--ok);border-radius:8px}
+.chb i.over{background:var(--accD)}
+.chb u{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);text-decoration:none}
+@media(max-width:380px){.chr{font-size:15px;gap:6px;grid-template-columns:106px 1fr 48px}}
 </style>
 </head>
 <body>
@@ -478,7 +511,7 @@ details.sbn p{margin:4px 0 8px;font-size:15px}
 <section class="view" id="v-set" hidden>
   <div id="onb" hidden>
     <div class="onbtop"><span class="onbstep" id="onbStep"></span><button type="button" class="onblang" data-act="lang"><span aria-hidden="true">🌐</span> <span data-i18n="langH"></span></button></div>
-    <div class="onbprog" id="onbProg" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="onbprog" id="onbProg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div id="onbBody"></div>
     <p class="onberr" id="onbErr" role="alert"></p>
     <div class="onbnav" id="onbNav"><button class="btn alt" id="onbBack" type="button" data-i18n="back"></button><button class="btn hot" id="onbNext" type="button"></button></div>
@@ -494,6 +527,11 @@ details.sbn p{margin:4px 0 8px;font-size:15px}
 
   <div id="setMain">
   <h2 id="setTitle" style="margin-top:env(safe-area-inset-top)"></h2>
+  <div class="card" id="pathCard">
+    <h3 style="margin:0 0 6px" data-i18n="pathH"></h3>
+    <p id="pathNow" style="margin:0 0 12px;font-weight:800;font-size:19px"></p>
+    <button class="btn alt wide" type="button" data-x="pathchg" data-i18n="pathChg"></button>
+  </div>
   <div class="card" id="simpleCard">
     <h3 id="modeL" style="margin:0 0 8px" data-i18n="sMode"></h3>
     <div class="seg modeseg" role="radiogroup" aria-labelledby="modeL"><input type="radio" name="vmode" id="vm-simple" value="simple"><label for="vm-simple" data-i18n="sModeSimple"></label><input type="radio" name="vmode" id="vm-full" value="full"><label for="vm-full" data-i18n="sModeFull"></label></div>
@@ -726,6 +764,11 @@ details.sbn p{margin:4px 0 8px;font-size:15px}
   <div class="sheet"><h2 id="cfT" style="margin:0 0 8px"></h2><p id="cfP" style="margin:0"></p><div class="cfbtns" id="cfBtns"></div></div>
 </div>
 
+<!-- Path change -->
+<div class="overlay dlg" id="pathDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pdT">
+  <div class="sheet"><div class="row"><h2 id="pdT" style="margin:0"></h2><button class="x" data-close data-i18n-aria="close">✕</button></div><div id="pdBody"></div><p class="onberr" id="pdErr" role="alert"></p><div class="cfbtns" id="pdBtns"></div></div>
+</div>
+
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script>
@@ -881,22 +924,30 @@ try{rawOld=localStorage.getItem(K);S=JSON.parse(rawOld)}catch(e){}
 const BAK='kvepuok.bak',own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),cs=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const gprice=v=>{const x=typeof v==='string'?numv(v):v;return Number.isFinite(x)&&x>=0?Math.min(1e6,x):NaN};
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),hhmm=(v,d)=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:d;
+const dnum=ts=>{const d=new Date(ts);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/D)};
+const CUT_TASKS=['coffee','morning','drive','meal'],TAG2T={'Kava':'coffee','Rytas':'morning','Vairuojant':'drive','Po valgio':'meal'};
 function normCut(now,lo){
   const c=S.cut;
-  if(c==null)return;
-  if(!isObj(c)||!c.on||!Number.isFinite(c.start)||c.start<lo||c.start>now+366*D){delete S.cut;return}
-  const o={on:1,start:c.start,vape:!!c.vape};
-  if(o.vape){
-    const lad=(Array.isArray(c.lad)?c.lad:[]).filter(x=>Number.isFinite(x)&&x>=0&&x<=100).slice(0,8);
-    if(!lad.length){delete S.cut;return}
-    o.lad=lad;o.ladW=Number.isInteger(c.ladW)&&c.ladW>=1&&c.ladW<=8?c.ladW:2;
+  if(c==null||!isObj(c)){delete S.cut;return}
+  let o;
+  if(c.v===2){
+    if(!Number.isFinite(c.start)||c.start<lo||c.start>now+D||!(c.base>=1)){delete S.cut;return}
+    o={v:2,on:c.on?1:0,start:c.start,base:Math.min(200,Math.round(c.base)),n0:Number.isInteger(c.n0)&&c.n0>=1&&c.n0<=120?c.n0:28};
   }else{
-    if(!(Number.isFinite(c.base)&&c.base>=1)||!(Number.isFinite(c.pct)&&c.pct>=1&&c.pct<=90)){delete S.cut;return}
-    o.base=Math.min(200,Math.round(c.base));o.pct=c.pct;o.wake=hhmm(c.wake,'07:00');o.sleep=hhmm(c.sleep,'23:00');
+    /* old "Rūkyti mažiau" tool -> reduction path (baseline, start and the existing quit date are kept) */
+    if(!c.on||!Number.isFinite(c.start)||c.start<lo||c.start>now+366*D||!Number.isFinite(S.quit)){delete S.cut;return}
+    const b=c.vape?20:Math.round(c.base),st=Math.min(c.start,now);
+    if(!(b>=1)||!(dnum(S.quit)>dnum(st))){delete S.cut;return}
+    o={v:2,on:1,start:st,base:Math.min(200,b),n0:Math.max(1,Math.min(120,dnum(S.quit)-dnum(st)))};
   }
-  o.smoked=(Array.isArray(c.smoked)?c.smoked:[]).filter(x=>Number.isFinite(x)&&x>=lo&&x<=now+D).slice(-500);
-  o.delays=Number.isInteger(c.delays)&&c.delays>0?c.delays:0;
-  o.wait=Number.isFinite(c.wait)&&c.wait>0?c.wait:0;o.waitOk=c.waitOk?1:0;
+  const src=c.v===2?c.cigs:c.smoked;
+  o.cigs=(Array.isArray(src)?src:[]).filter(x=>Number.isFinite(x)&&x>=lo&&x<=now+D).sort((a,b)=>a-b).slice(-3000);
+  o.ext=Number.isInteger(c.ext)&&c.ext>0?Math.min(2,c.ext):0;
+  o.post=c.post?1:0;o.fin=Number.isFinite(c.fin)&&c.fin>0?c.fin:0;
+  o.offer=typeof c.offer==='string'?c.offer.slice(0,10):'';
+  o.tasks={};
+  if(isObj(c.tasks))for(const k of Object.keys(c.tasks)){const w=+k,v=c.tasks[k];if(Number.isInteger(w)&&w>=0&&w<80&&isObj(v)&&CUT_TASKS.includes(v.k))o.tasks[w]={k:v.k,done:v.done?1:0}}
+  if(!o.on&&!o.cigs.length){delete S.cut;return}
   S.cut=o;
 }
 function normMisc(now,lo){
@@ -1074,9 +1125,9 @@ function show(v,keep){
   view=v;
   if(setup)v='set';
   const sm=!setup&&!!S.simple;
-  document.body.classList.toggle('simple',sm);document.body.classList.toggle('shome',sm&&v==='home');
+  document.body.classList.toggle('simple',sm);document.body.classList.toggle('cutmode',!setup&&cutOn());document.body.classList.toggle('shome',sm&&v==='home');
   for(const id of ['home','log','steps','set'])$('#v-'+id).hidden=id!==v;
-  $('#hero').hidden=setup||v!=='home'||sm;
+  $('#hero').hidden=setup||v!=='home'||sm||(cutOn()&&cutQD());
   $('#nav').hidden=setup;$('#sosfab').hidden=setup;
   $('#onb').hidden=!setup;$('#setMain').hidden=setup;
   $$('.later').forEach(e=>e.hidden=setup);
@@ -1103,10 +1154,11 @@ function updHero(){
   if(S.simple){updSimple();return}
   if(!$('#pr'))return;
   const el=Date.now()-S.quit,T=TYPES[S.type],st=stats();
+  if($('#tSaved')){
   $('#tSaved').textContent=hasPrice()?eur.format(st.saved):'–';
   if($('#lifeL'))$('#lifeL').textContent=lifeBlock(Math.max(0,el));
   $('#tUnits').textContent=num.format(st.units);
-  if($('#tTime')){const mins=st.units*T.min;$('#tTime').textContent=mins>=60?t('hrs',{n:num.format(Math.floor(mins/60))}):t('mins',{n:num.format(mins)})}
+  if($('#tTime')){const mins=st.units*T.min;$('#tTime').textContent=mins>=60?t('hrs',{n:num.format(Math.floor(mins/60))}):t('mins',{n:num.format(mins)})}}
   if(el<0){
     const p=parts(-el);
     $('#hello').textContent=t('toQuit');
@@ -1131,6 +1183,7 @@ function hlT(k,p,v){const q='\u0001';return esc(t(k,{[p]:q})).replace(q,`<span c
 function setH(el,h){if(el&&el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
 function renderSimple(){
   $('#heroIn').innerHTML='';
+  if(cutOn()){$('#v-home').innerHTML=cutQD()?cutQDHTML():cutSimpleHTML();return}
   const started=Date.now()>=S.quit;
   $('#v-home').innerHTML=`<div class="shome"><div class="stop"><button class="iconb langb" type="button" data-act="lang" aria-label="${esc(t('langAria'))}">${IC.globe}<span>${esc(t('langH'))}</span></button></div>
   <div class="smid"><p class="scheer" id="sCheer"></p><h1 class="sbig" id="sBig"></h1><p class="ssave" id="sSave"></p><p class="slife" id="sLife"></p></div>
@@ -1215,15 +1268,16 @@ function weekHTML(){
 }
 function renderHome(){
   if(S.simple){renderSimple();checkBadges();return}
+  if(cutOn()&&cutQD()){$('#heroIn').innerHTML='';$('#v-home').innerHTML=cutQDHTML()+sec(cutHistHTML);checkBadges();return}
   const T=TYPES[S.type],st=stats(),done=ms().filter(m=>m[0]<=st.el&&Date.now()>=S.quit).length;
   $('#heroIn').innerHTML=heroHTML();
-  let h=`<div class="tiles">
+  let h=cutOn()?'':`<div class="tiles">
     <div class="tile"><div class="ico g1">${IC.coin}</div><b id="tSaved"></b><small>${esc(hasPrice()?(S.resets.length?t('savedCur'):t('saved')):t('noPriceTile'))}</small></div>
     <div class="tile"><div class="ico g2">${IC.no}</div><b id="tUnits"></b><small>${esc(T.nu)}</small></div>
     ${T.min?`<div class="tile"><div class="ico g3">${IC.clock}</div><b id="tTime"></b><small>${esc(t('tTime'))}</small></div>`:`<div class="tile"><div class="ico g4">${IC.leaf}</div><b>${done}</b><small>${esc(t('tMs'))}</small></div>`}
   </div>${S.resets.length?`<p class="muted small lifeL" id="lifeL" style="text-align:center;margin:10px 0 0;font-weight:700"></p>`:''}<div style="height:16px"></div>`;
-  h+=sec(banners)+sec(cutHTML)+sec(checkinHTML)+sec(nrtHTML)+sec(courseHTML)+sec(toolsHTML)+sec(()=>goalHTML(st.saved))+sec(()=>healHTML(st.el))+sec(weekHTML);
-  if(hasPrice())h+=`<div class="card"><p class="kick">${esc(t('projK'))}</p><div class="kpis" style="margin-bottom:0"><div><b>${eur0.format(daily()*30)}</b><small>${esc(t('perMonth'))}</small></div><div><b>${eur0.format(daily()*365)}</b><small>${esc(t('perYear'))}</small></div><div><b>${eur0.format(daily()*365*5)}</b><small>${esc(t('per5y'))}</small></div></div></div>`;
+  h+=sec(banners)+sec(cutCardHTML)+sec(checkinHTML)+sec(nrtHTML)+sec(courseHTML)+sec(toolsHTML)+(cutOn()?'':sec(()=>goalHTML(st.saved))+sec(()=>healHTML(st.el)))+sec(weekHTML)+sec(cutHistHTML);
+  if(hasPrice()&&!cutOn())h+=`<div class="card"><p class="kick">${esc(t('projK'))}</p><div class="kpis" style="margin-bottom:0"><div><b>${eur0.format(daily()*30)}</b><small>${esc(t('perMonth'))}</small></div><div><b>${eur0.format(daily()*365)}</b><small>${esc(t('perYear'))}</small></div><div><b>${eur0.format(daily()*365*5)}</b><small>${esc(t('per5y'))}</small></div></div></div>`;
   if(S.reasons.length)h+=`<div class="card quote"><p class="kick">${esc(t('reasonK'))}</p><h3>${esc(S.reasons[dayNo()%S.reasons.length])}</h3></div>`;
   $('#v-home').innerHTML=h;
   updHero();
@@ -1279,7 +1333,8 @@ function renderPlans(){
 }
 function renderSteps(){
   const el=Date.now()-S.quit,list=ms(),ni=list.findIndex(m=>m[0]>el),done=list.filter(m=>m[0]<=el).length;
-  $('#msHead').innerHTML=`<p class="kick">${esc(t('msK'))}</p><h2 style="margin:2px 0 0">${esc(t('msDone',{d:done,n:list.length}))}</h2><div class="track"><i style="width:${done/list.length*100}%"></i></div><p style="margin:0;font-weight:600">${esc(ni>=0?t('msNext',{m:list[ni][2],t:left(list[ni][0]-Math.max(0,el))}):t('allMs'))}</p><button class="btn wbtn" type="button" data-act="share">${IC.share} ${esc(t('shareBtn'))}</button>`;
+  if(cutOn())$('#msHead').innerHTML=`<p class="kick">${esc(t('msK'))}</p><h2 style="margin:2px 0 0">${esc(t('cutMsH'))}</h2><p style="margin:6px 0 0;font-weight:600">${esc(t('cutMsP'))}</p>`;
+  else $('#msHead').innerHTML=`<p class="kick">${esc(t('msK'))}</p><h2 style="margin:2px 0 0">${esc(t('msDone',{d:done,n:list.length}))}</h2><div class="track"><i style="width:${done/list.length*100}%"></i></div><p style="margin:0;font-weight:600">${esc(ni>=0?t('msNext',{m:list[ni][2],t:left(list[ni][0]-Math.max(0,el))}):t('allMs'))}</p><button class="btn wbtn" type="button" data-act="share">${IC.share} ${esc(t('shareBtn'))}</button>`;
   checkBadges();
   const got=new Set(S.badges||[]);
   const c=bctx(),fv=(b,v)=>b[5]==='e'?eur0.format(Math.floor(v)):num.format(Math.floor(v));
@@ -1311,7 +1366,7 @@ function fillForm(){
   $('#fErr').textContent='';$('#fOk').textContent='';$$('#f .bad').forEach(clearFieldErr);
   const th=(S&&S.theme)||'auto';$('#th-'+th).checked=true;
   $('#vm-'+(S&&S.simple===false?'full':'simple')).checked=true;
-  fillBk();formSnap=formSig();
+  fillBk();fillPath();formSnap=formSig();
 }
 let formSnap='';
 const formSig=()=>JSON.stringify([document.querySelector('input[name=type]:checked')?.value,$('#fQuit').value,$('#fPer').value,$('#fPack').value,$('#fPrice').value,$('#fReasons').value,$('#fLetter').value,$('#fGoal').value,$('#fGoalP').value,$$('#goalsList .grow').map(r=>[r.querySelector('.gN').value,r.querySelector('.gP').value])]);
@@ -1349,10 +1404,13 @@ function saveForm(){
      reasons:$('#fReasons').value.split('\n').map(s=>s.trim()).filter(Boolean),
      goal:{name:$('#fGoal').value.trim(),price:gp>0?gp:0}};
   if(was){S.goals=readGoalRows().filter(g=>g.price>0);S.letter=$('#fLetter').value.trim()}
+  else if(pendingCut){S.cut=pendingCut;pendingCut=null}
   if(changedQuit)S.seen=null;
   if(!S.lang)S.lang=LANG;
   if(!was&&rawOld){bakSave(rawOld);rawOld=null}
-  norm();save();persistInit();
+  norm();
+  if(S&&was&&cutOn()){if(S.type!=='vape')S.cut.base=Math.min(200,Math.max(1,Math.round(S.perDay)));if(changedQuit)S.cut.n0=Math.max(1,Math.min(S.cut.n0,dnum(S.quit)-dnum(S.cut.start)))}
+  save();persistInit();
   if(!S)return false;
   if(was){fillForm();$('#fOk').textContent=t('fSaved')}
   else{toast(t('startedT'));if(S.quit<=Date.now())confetti();show('home')}
@@ -1365,58 +1423,89 @@ $('#f').addEventListener('change',e=>{$('#fOk').textContent='';if(e.target.id===
 /* ---------- simple mode toggle ---------- */
 document.addEventListener('change',e=>{if(!S||e.target.name!=='vmode')return;S.simple=e.target.value==='simple';if(S.simple)delete S.advHint;save();document.body.classList.toggle('simple',S.simple)});
 /* ---------- onboarding wizard ---------- */
-let OB;function obInit(){OB={step:0,type:'cig',per:null,price:null,when:'today',date:'',p0:0}}obInit();
+let OB;function obInit(){OB={step:0,path:null,type:'cig',per:null,price:null,times:null,weeks:4,when:'today',date:'',p0:0}}obInit();
 const obErr=m=>{$('#onbErr').textContent=m||''};
 const ckT=(on,s)=>`<span>${on?'<span aria-hidden="true">✓</span> ':''}${s}</span>`;
+const obSeq=()=>OB.path==='cut'?['path','type','amt']:['path','type','amt','date'];
+const weeksSeg=(nm,sel)=>`<div class="seg" role="radiogroup" aria-labelledby="${nm}L">${[2,3,4,6].map(n=>`<input type="radio" name="${nm}" id="${nm}${n}" value="${n}"${n===sel?' checked':''}><label for="${nm}${n}">${esc(t('cutWkL',{n}))}</label>`).join('')}</div>`;
 function renderOnb(){
   if(S)return;
-  const st=OB.step,T=TYPES[OB.type],def=TYPES0[OB.type].def;
-  $('#onbStep').textContent=t('obStep',{i:st+1});
-  $$('#onbProg i').forEach((e,i)=>e.classList.toggle('on',i<=st));
+  const seq=obSeq(),st=OB.step,sk=seq[st],tot=seq.length,T=TYPES[OB.type],def=TYPES0[OB.type].def;
+  $('#onbStep').textContent=t('obStepN',{i:st+1,n:tot});
+  $('#onbProg').innerHTML=seq.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('');
   $('#onbBack').hidden=!st;$('#onbNav').classList.toggle('one',!st);
-  $('#onbNext').textContent=t(st<2?'next':'start');
+  $('#onbNext').textContent=t(st<tot-1?'next':'start');
   $('#onbRestore').hidden=st!==0;$('#onbPriv').textContent=st===0?t('onbPriv'):'';
   let h;
-  if(st===0){
+  if(sk==='path'){
     const lc=!/^lt/i.test(navigator.language||'');
-    h=(lc?`<div class="olang" role="group" aria-label="${esc(t('langH'))}"><button type="button" data-lang="lt" lang="lt" aria-pressed="${LANG==='lt'}">Lietuvių</button><button type="button" data-lang="en" lang="en" aria-pressed="${LANG==='en'}">English</button><button type="button" data-act="lang" aria-pressed="${LANG!=='lt'&&LANG!=='en'}">${esc(t('onbLangOther'))}</button></div>`:'')+`<h2 class="obq">${esc(t('ob1Q'))}</h2><div class="obtiles">${Object.entries(TYPES).map(([k,x])=>`<button type="button" class="obt" data-ob-type="${k}" aria-pressed="${k===OB.type}">${ckT(k===OB.type,esc(x.n))}<small>${esc(x.d)}</small></button>`).join('')}</div>`;
+    h=(lc?`<div class="olang" role="group" aria-label="${esc(t('langH'))}"><button type="button" data-lang="lt" lang="lt" aria-pressed="${LANG==='lt'}">Lietuvių</button><button type="button" data-lang="en" lang="en" aria-pressed="${LANG==='en'}">English</button><button type="button" data-act="lang" aria-pressed="${LANG!=='lt'&&LANG!=='en'}">${esc(t('onbLangOther'))}</button></div>`:'')+`<h2 class="obq">${esc(t('obPathQ'))}</h2><div class="obtiles">${[['quit','pathQuit','obPathQuitD'],['plan','pathPlan','obPathPlanD'],['cut','pathCut','obPathCutD']].map(([k,l,d])=>`<button type="button" class="obt" data-ob-path="${k}" aria-pressed="${OB.path===k}">${ckT(OB.path===k,esc(t(l)))}<small>${esc(t(d))}</small></button>`).join('')}</div>`;
   }
-  else if(st===1)h=`<h2 class="obq">${esc(t('ob2Q'))}</h2><p class="muted" style="margin:0 0 4px">${esc(t('obLater'))}</p><label for="obPer">${esc(T.per)}</label><input id="obPer" type="text" inputmode="decimal" autocomplete="off" value="${esc(OB.per??fmtN(def[0]))}"><label for="obPrice">${esc(T.price)}</label><input id="obPrice" type="text" inputmode="decimal" autocomplete="off" value="${esc(OB.price??fmtN(def[2]))}">`;
-  else h=`<h2 class="obq">${esc(t('ob3Q'))}</h2><div class="obtiles">${[['today','obToday'],['yest','obYest'],['pick','obPick']].map(([k,l])=>`<button type="button" class="obt" data-ob-when="${k}" aria-pressed="${OB.when===k}">${ckT(OB.when===k,esc(t(l)))}</button>`).join('')}</div><p class="muted obhint">${esc(t('obHint'))}</p>${OB.when==='pick'?`<label for="obDate">${esc(t('obDateL'))}</label><input id="obDate" type="date" min="1990-01-01" max="${dkey(Date.now()+360*D)}" value="${esc(OB.date)}">`:''}`;
-  $('#onbBody').innerHTML=h;obErr('');
+  else if(sk==='type')h=`<h2 class="obq">${esc(t('ob1Q'))}</h2><div class="obtiles">${Object.entries(TYPES).map(([k,x])=>`<button type="button" class="obt" data-ob-type="${k}" aria-pressed="${k===OB.type}">${ckT(k===OB.type,esc(x.n))}<small>${esc(x.d)}</small></button>`).join('')}</div>`;
+  else if(sk==='amt'){
+    const cut=OB.path==='cut',vp=cut&&OB.type==='vape';
+    h=`<h2 class="obq">${esc(t(cut?'obCutQ':'ob2Q'))}</h2><p class="muted" style="margin:0 0 4px">${esc(t(cut?'obCutHint':'obLater'))}</p><label for="obPer">${esc(T.per)}</label><input id="obPer" type="text" inputmode="decimal" autocomplete="off" value="${esc(OB.per??fmtN(def[0]))}"><label for="obPrice">${esc(T.price)}</label><input id="obPrice" type="text" inputmode="decimal" autocomplete="off" value="${esc(OB.price??fmtN(def[2]))}">`
+    +(vp?`<label for="obTimes">${esc(t('cutTimesL'))}</label><input id="obTimes" type="text" inputmode="numeric" autocomplete="off" value="${esc(OB.times??'20')}">`:'')
+    +(cut?`<label id="obwL">${esc(t('cutLenL'))}</label>${weeksSeg('obw',OB.weeks)}<p class="muted obhint" id="obwS"></p>`:'');
+  }
+  else h=OB.path==='plan'
+    ?`<h2 class="obq">${esc(t('obPlanQ'))}</h2><p class="muted obhint" style="margin-top:0">${esc(t('obPlanHint'))}</p><label for="obDate">${esc(t('obPlanDateL'))}</label><input id="obDate" type="date" min="${dkey(Date.now()+D)}" max="${dkey(Date.now()+365*D)}" value="${esc(OB.date)}">`
+    :`<h2 class="obq">${esc(t('ob3Q'))}</h2><div class="obtiles">${[['today','obToday'],['yest','obYest'],['pick','obPick']].map(([k,l])=>`<button type="button" class="obt" data-ob-when="${k}" aria-pressed="${OB.when===k}">${ckT(OB.when===k,esc(t(l)))}</button>`).join('')}</div><p class="muted obhint">${esc(t('obHint'))}</p>${OB.when==='pick'?`<label for="obDate">${esc(t('obDateL'))}</label><input id="obDate" type="date" min="1990-01-01" max="${dkey(Date.now())}" value="${esc(OB.date)}">`:''}`;
+  $('#onbBody').innerHTML=h;obErr('');obWeeksInfo();
 }
+const cutEndTs=n=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(8,0,0,0);return +d};
+function obWeeksInfo(){const e=$('#obwS');if(e)e.textContent=t('cutPlanSum',{d:dL(cutEndTs(OB.weeks*7))})}
 $('#onbBody').addEventListener('click',e=>{
-  const a=e.target.closest('[data-ob-type]'),w=e.target.closest('[data-ob-when]');
-  if(a){OB.type=a.dataset.obType;OB.per=null;OB.price=null;renderOnb();const b=document.querySelector('[data-ob-type="'+OB.type+'"]');if(b)b.focus()}
+  const a=e.target.closest('[data-ob-type]'),w=e.target.closest('[data-ob-when]'),p=e.target.closest('[data-ob-path]');
+  if(p){OB.path=p.dataset.obPath;renderOnb();const b=document.querySelector('[data-ob-path="'+OB.path+'"]');if(b)b.focus()}
+  else if(a){OB.type=a.dataset.obType;OB.per=null;OB.price=null;renderOnb();const b=document.querySelector('[data-ob-type="'+OB.type+'"]');if(b)b.focus()}
   else if(w){OB.when=w.dataset.obWhen;renderOnb();const b=OB.when==='pick'?$('#obDate'):document.querySelector('[data-ob-when="'+OB.when+'"]');if(b)b.focus()}
 });
-$('#onbBody').addEventListener('input',e=>{const id=e.target.id;if(id==='obPer')OB.per=e.target.value;else if(id==='obPrice'){OB.price=e.target.value;OB.p0=0}else if(id==='obDate')OB.date=e.target.value});
+$('#onbBody').addEventListener('change',e=>{if(e.target.name==='obw'){OB.weeks=+e.target.value;obWeeksInfo()}});
+$('#onbBody').addEventListener('input',e=>{const id=e.target.id;if(id==='obPer')OB.per=e.target.value;else if(id==='obPrice'){OB.price=e.target.value;OB.p0=0}else if(id==='obDate')OB.date=e.target.value;else if(id==='obTimes')OB.times=e.target.value});
 $('#onbBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#onbNext').click()}});
 $('#onbBack').onclick=()=>{if(OB.step>0){OB.step--;renderOnb();window.scrollTo(0,0)}};
 $('#onbNext').onclick=()=>{
-  if(OB.step===1){
+  const seq=obSeq(),sk=seq[OB.step];
+  if(sk==='path'&&!OB.path)return obErr(t('obPathErr'));
+  if(sk==='amt'){
     const def=TYPES0[OB.type].def,mn=OB.type==='vape'?.1:1,pv=numv(OB.per??fmtN(def[0])),c=numv(OB.price??fmtN(def[2]));
     $$('#onbBody .bad').forEach(clearFieldErr);let bad=0;
     if(!Number.isFinite(pv)||pv<mn||pv>200){fieldErr('#obPer',t('eRange',{a:fmtN(mn),b:'200'}));bad=1}
     if(!Number.isFinite(c)||c<0||c>1000){fieldErr('#obPrice',t('ePrice'),bad);bad=1}
     else if(c===0&&!OB.p0){fieldErr('#obPrice',t('obPrice0'),bad);OB.p0=1;bad=1}
+    if(OB.path==='cut'&&OB.type==='vape'){const tm=numv(OB.times??'20');if(!Number.isFinite(tm)||tm<1||tm>200){fieldErr('#obTimes',t('eRange',{a:'1',b:'200'}),bad);bad=1}}
     if(bad)return;
   }
-  if(OB.step<2){OB.step++;renderOnb();window.scrollTo(0,0);return}
+  if(OB.step<seq.length-1){OB.step++;renderOnb();window.scrollTo(0,0);return}
   obFinish();
 };
+let pendingCut=null;
 function obFinish(){
-  const def=TYPES0[OB.type].def;let q;
-  if(OB.when==='today')q=Date.now();
+  const def=TYPES0[OB.type].def;let q;pendingCut=null;
+  if(OB.path==='cut'){
+    const n=OB.weeks*7,per=numv(OB.per??fmtN(def[0])),base=OB.type==='vape'?Math.round(numv(OB.times??'20')):Math.round(per);
+    q=cutEndTs(n);pendingCut={v:2,on:1,start:+dayStart(0),base:Math.max(1,base),n0:n,cigs:[],ext:0,post:0,fin:0,offer:'',tasks:{}};
+  }
+  else if(OB.path==='plan'){
+    const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(OB.date||'');if(!m)return obErr(t('eDate'));
+    const d=new Date(+m[1],+m[2]-1,+m[3],8,0,0,0);
+    if(dkey(+d)<=dkey(Date.now())||+d>Date.now()+366*D)return obErr(t('obPlanErr'));
+    q=+d;
+  }
+  else if(OB.when==='today')q=Date.now();
   else if(OB.when==='yest'){const d=new Date();d.setDate(d.getDate()-1);d.setHours(8,0,0,0);q=+d}
   else{
     const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(OB.date||'');if(!m)return obErr(t('eDate'));
-    const d=new Date(+m[1],+m[2]-1,+m[3],8,0,0,0);q=dkey(+d)===dkey(Date.now())?Date.now():+d;
+    const d=new Date(+m[1],+m[2]-1,+m[3],8,0,0,0);
+    if(dkey(+d)>dkey(Date.now()))return obErr(t('obPastErr'));
+    q=dkey(+d)===dkey(Date.now())?Date.now():+d;
   }
   $('#t-'+OB.type).checked=true;
   $('#fQuit').value=dkey(q);$('#fPer').value=OB.per??fmtN(def[0]);$('#fPack').value=fmtN(def[1]);$('#fPrice').value=OB.price??fmtN(def[2]);
   $('#fReasons').value='';$('#fGoal').value='';$('#fGoalP').value='';
   if(saveForm()){obInit();return}
+  pendingCut=null;
   obErr($$('#f .ferr').map(x=>x.textContent).join(' ')||t('eNum'));
 }
 $('#themeSeg').addEventListener('change',e=>{if(!S)return;const v=e.target.value;if(v==='auto')delete S.theme;else S.theme=v;save();applyTheme()});
@@ -1682,7 +1771,7 @@ document.addEventListener('click',e=>{
   if(lg){closeDlg('#langDlg');setLang(lg.dataset.lang)}
 });
 document.addEventListener('change',e=>{if(e.target.id==='pTag')$('#pAct').placeholder=planSug(e.target.value);if(e.target.classList.contains('langSel')){setLang(e.target.value);closeDlg('#langDlg')}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=['#cfDlg','#langDlg','#shareDlg','#slipDlg','#logDlg','#sos','#tool'].filter(i=>i!=='#tool').find(i=>!$(i).hidden);if(o==='#sos')closeSos();else if(o)closeDlg(o)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=['#cfDlg','#pathDlg','#langDlg','#shareDlg','#slipDlg','#logDlg','#sos','#tool'].filter(i=>i!=='#tool').find(i=>!$(i).hidden);if(o==='#sos')closeSos();else if(o)closeDlg(o)});
 
 setInterval(()=>{if(S&&view==='home'&&document.visibilityState==='visible')updHero()},1000);
 /* ---------- v3: tools ---------- */
@@ -1760,6 +1849,9 @@ Object.assign(I18N.lt,{"addLog": "Užrašyti norą", "plusCraving": "Užrašyti 
 Object.assign(I18N.en,{"addLog": "Log a craving", "plusCraving": "Log a craving", "logT": "Log a craving", "emptyLog": "No entries yet. When a craving hits, tap \"Log a craving\" – even a short entry helps you see when cravings hit most.", "hardDay": "A hard day is normal. When a craving hits, {btn}.", "hardDayBtn": "tap “I want to smoke – help me”", "sosAria": "Help: I want to smoke – help me", "hlCall": "Call 1819", "patternsH": "When cravings usually hit", "kAvg": "average strength", "projK": "If you stay smoke-free, you'll save", "setRem": "Calendar reminder", "remP": "Adds a daily event to your phone's calendar to remind you to make your pledge and note your mood.", "badBkT": "This file is not a Kvėpuok backup", "onbPriv": "Your data is stored only on your phone.", "footer": "Kvėpuok · your data is stored only on your phone", "bkInfo": "Your data is stored only on your phone. Download the backup file and keep it in Files or in the cloud so you can restore it on another phone.", "bkWhy": "Your data is stored only on your phone. A backup protects you if you change phones or the browser clears it.", "setDel": "Delete data", "resetP": "This will delete all entries and settings on your phone.", "resetBtn": "Delete all data", "frP": "Name and number are stored only on your phone. In SOS you can send them a message with one tap.", "restoreQ2": "Restore from backup? The current data on this phone will be replaced.", "hkIntro": "Upload your Apple Health export to see how your resting heart rate, heart rate variability (HRV) and steps changed before and after quitting. The file is processed only on your phone and never sent anywhere.", "hkStore": "Only daily averages are stored, on your phone only.", "tl_cut": "Smoke less (not quit yet)", "tl_mt": "How much you didn't smoke (picture)", "mtAgain": "Show again", "tabSurf": "Watch it (exercise)", "surfIntro": "Five short steps: instead of fighting the craving, watch it – it fades like a wave.", "sndOn": "Turn on calming sound", "sndOff": "Turn off sound", "goalL": "Goal name", "msK": "Health milestones", "stepsH": "About each milestone", "badgesH": "Awards", "slipKind": "Most people slip more than once while quitting. It's not a failure, it's a lesson.", "slipYes": "Yes, start again", "slipNo": "No, I'll carry on", "slipKeep": "Your total savings and longest streak are kept. Starting again resets only the current counter.", "sMode": "How to show the app", "sModeP": "“Simple view” shows only what matters: how long you've been smoke-free and the help button. “All features” adds the journal, achievements and tools.", "lifeT": "Smoke-free in total: {d} · saved in total {e}", "lifeBest": " · longest streak: {b}", "best": "Longest streak: {x}.", "ttfcH": "How strong is the pull of nicotine?", "ttfcQ": "How soon after getting up do you first smoke?", "ttfcRes": ["Strong pull. Two kinds of nicotine replacement together (a patch plus gum, lozenge or spray) or medicine from a doctor usually help. Talk to a pharmacist or doctor.", "Medium pull. Nicotine replacement (best two kinds together) or medicine from a doctor may help. Talk to a pharmacist or doctor.", "Mild pull. Preparation, support from people close to you and, if needed, gum or lozenges are often enough. If in doubt, ask a pharmacist.", "Mild pull. Preparation and support are often enough. If in doubt, ask a pharmacist."], "wtFacts": ["Not everyone gains weight. Most people who quit gain no more than about 4.5 kg (CDC).", "Nicotine suppresses appetite, so you may feel hungrier after quitting (NHS).", "It's easy to mistake a craving for hunger. Drink some water first and wait a few minutes (NHS).", "Regular activity helps manage weight and reduces cravings (NHS)."], "sOffT": "All features are on. You can choose the simple view again under \"Settings\".", "frNo": "Add your friend's number and the message will go straight to them.", "frSet": "Add number", "sLife": "Saved in total: {e}", "noPriceHint": "Enter the price to see the money you save", "noPriceTile": "Enter the price in Settings", "savedCur": "saved this time", "nowK": "Smoke-free now: {d}", "slipConf": "Really start from 0? You are at {n} {days} now.", "slipConfYes": "Yes, start from 0", "slipX": "Cancel – close without saving", "helpDet": "Need to talk? Free helpline 1819", "eRange": "Enter a number from {a} to {b}.", "ePrice": "Enter a price from 0 to 1000 €.", "eGoalP": "The goal price must be from 0 to 1,000,000 €.", "obPrice0": "No price entered (0 €), so I won't show money saved. Tap “Next” again to continue without a price.", "fSaved": "Saved ✓", "dirtyH": "You have unsaved changes", "dirtyP": "Save before leaving?", "dirtySave": "Save and leave", "dirtyLeave": "Leave without saving", "dirtyStay": "Stay here", "cancel": "Cancel", "delH": "Are you sure?", "delP": "All data will be deleted permanently.", "delYes": "Delete", "cutExH": "This tool is for people who haven't quit yet.", "cutExP": "You have already been smoke-free for {n} {days}. Starting cut-down resets the current counter (your totals are kept).", "cutConfH": "Really start cutting down?", "cutConfP": "You are smoke-free for {n} {days} now. The counter will be reset and run to the end of the plan.", "cutConfYes": "Yes, start cutting down", "frPromptH": "Add your friend's number", "frPromptP": "When a hard moment comes, the message will go straight to your friend.", "frSaveB": "Save friend", "frBad": "Enter a phone number (at least 5 digits).", "sndAria": "Calming sound", "sndOnT": "Sound on", "sndOffT": "Sound off", "swRes": "The craving dropped from {a} to {b}", "swResSame": "Craving: {a} → {b} out of 10. What matters – you didn't smoke.", "swPill": "Craving {a} → {b}", "lungW": ["Recovery is starting", "Lungs are slowly clearing", "Lungs have recovered a lot", "Lungs have almost recovered", "Lungs have recovered"], "recW": ["Recovery is starting", "Body is slowly adjusting", "Body has recovered a lot", "Body has almost recovered", "Body has recovered"], "lungSub2": "approximate progress over the first 9 months", "nicSub2": "approximate progress over the first nicotine-free month", "cheerNew": "A fresh start – you can do it", "cheerB": ["More than a week already – great", "The habit weakens every day", "Easier every day", "Your body is already recovering"], "cheerC": ["You're an example to others", "A month or more – a big achievement", "You live without smoke", "Your lungs thank you"], "iosTipS": "Add the app to your home screen", "bkShort": "Make a backup", "onbLangOther": "Other language", "obHint": "From today I'll count how long you've been smoke-free. You can change the date later.", "sModeSimple": "Simple view", "sModeFull": "All features", "sSoonP": "When your quit day comes, you'll see here how long you've been smoke-free and how much you've saved.", "cutQuitOk": "Counter reset."});
 Object.assign(I18N.lt,{"lifeD": "Iš viso be rūkymo: {d}", "cutExP": "Tu jau nerūkai {n}. Pradėjus mažinimą, dabartinis skaitiklis bus nustatytas iš naujo (bendri rezultatai išlieka).", "cutConfP": "Dabar nerūkai {n}. Skaitiklis bus nustatytas iš naujo ir skaičiuos iki plano pabaigos."});
 Object.assign(I18N.en,{"lifeD": "Smoke-free in total: {d}", "cutExP": "You have already been smoke-free for {n}. Starting cut-down resets the current counter (your totals are kept).", "cutConfP": "You are smoke-free for {n} now. The counter will be reset and run to the end of the plan."});
+/* ---------- v9: reduction path ---------- */
+Object.assign(I18N.lt,{"obStepN": "{i} iš {n}", "obPathQ": "Kur tu dabar?", "pathQuit": "Jau metiau", "pathPlan": "Mesiu konkrečią dieną", "pathCut": "Noriu pirmiausia sumažinti", "obPathQuitD": "Jau nerūkau ir noriu matyti, kiek laiko išlaikau", "obPathPlanD": "Pasirinksiu dieną ir lauksiu jos", "obPathCutD": "Kasdien rūkysiu vis mažiau, kol ateis metimo diena", "obPathErr": "Pasirink vieną variantą.", "obCutQ": "Kiek dabar rūkai per dieną?", "obCutHint": "Pagal tai paskaičiuosiu, kiek galima rūkyti kiekvieną dieną.", "cutTimesL": "Kiek kartų per dieną naudoji?", "cutLenL": "Kiek savaičių mažinsi?", "cutWkL": "{n} sav.", "cutPlanSum": "Metimo diena bus {d}", "obPlanQ": "Kada nori mesti rūkyti?", "obPlanHint": "Pasirink dieną ne vėliau kaip po metų. Iki tos dienos matysi, kiek liko.", "obPlanDateL": "Metimo diena", "obPlanErr": "Pasirink dieną nuo rytojaus iki metų.", "obPastErr": "Pasirink dieną iki šiandien.", "cutHead": "Mažinu rūkymą", "cutBig": "Šiandien surūkei {x} iš {y}", "cutBarA": "Surūkyta {x} iš {y}", "cutPlus": "+1 Surūkiau", "cutUndo": "Atšaukti", "cutLogT": "Užrašyta. Kiekviena atidėta cigaretė – laimėjimas.", "cutUndoT": "Atšaukta.", "cutNextIn": "Kita cigaretė – po {n} min.", "cutNextInH": "Kita cigaretė – po {t}", "cutAt": "Šiandienos riba pasiekta. Pabandyk palaukti iki rytojaus.", "cutOver": "Šiandien buvo sunkiau. Rytoj – nauja diena.", "cutExt": "Pratęsti planą savaite", "cutExtT": "Planas pratęstas savaite.", "cutSavedL": "Sutaupei {e}", "cutDaysLeft": "Iki metimo dienos liko {n} d.", "cutTaskK": "Šios savaitės užduotis", "cutTaskYes": "Pavyko!", "cutTaskDone": "✓ Šią savaitę pavyko", "cutTaskT": "Šaunuolis!", "cutTk_coffee": "Šią savaitę – be cigaretės prie kavos", "cutTk_morning": "Pirmą cigaretę ryte atidėk 30 min.", "cutTk_drive": "Nerūkyk vairuodamas", "cutTk_meal": "Nerūkyk iškart po valgio", "cutNrt": "Pleistrai ar gumos padeda mažinant – pasitark su vaistininku.", "cutNrtB": "Pleistrai, gumos, pastilės", "cutQDH": "Šiandien – metimo diena!", "cutQDP": "Nuėjai ilgą kelią. Dabar – laikas nerūkyti.", "cutGo": "Pradedu nerūkyti", "cutPost": "Atidėti savaitę", "cutGoT": "Puiku! Nuo šios akimirkos skaičiuojame, kiek nerūkai.", "cutPostT": "Metimo diena atidėta savaitei.", "cutHistH": "Tavo kelias iki metimo", "cutHistP": "Kiek surūkei kiekvieną dieną. Juoda žymė – tos dienos riba.", "cutMsH": "Etapai prasidės metimo dieną", "cutMsP": "Kol mažini, pasiekimus gausi už užrašytus norus ir savaitės užduotis.", "pathH": "Mano kelias", "pathChg": "Keisti kelią", "pathChgH": "Keisti kelią", "pathChgP": "Kur dabar esi?", "pathNowPlan": "Mesiu rūkyti. Metimo diena: {d}", "pathNowCut": "Mažinu rūkymą. Metimo diena: {d}", "pathQuitH": "Pradėti nerūkyti dabar?", "pathQuitFromCut": "Mažinimo istorija liks. Skaitiklis „Nerūkai jau“ prasidės nuo šios akimirkos.", "pathQuitFromPlan": "Metimo diena taps šiandien, o skaitiklis „Nerūkai jau“ prasidės nuo šios akimirkos.", "pathQuitYes": "Taip, metu dabar", "pathPlanWarn": "Tu jau nerūkai {n}. Pasirinkus būsimą dieną šis skaitiklis sustos (bendri rezultatai liks).", "pathPlanFromCut": "Mažinimo planas bus sustabdytas, istorija liks.", "pathSaveYes": "Taip, keičiu kelią", "pathCutQuitH": "Tu jau nerūkai", "pathCutQuitP": "Tu jau nerūkai – mažinimas skirtas tiems, kas dar rūko. Jei pradėsi mažinti, skaitiklis „Nerūkai jau“ ({n}) sustos.", "pathCutStay": "Liekam nerūkantys", "pathCutGo": "Vis tiek mažinti", "pathCutH": "Mažinimo planas", "pathCutOk": "Pradėti mažinti", "pathDoneT": "Kelias pakeistas."});
+Object.assign(I18N.en,{"obStepN": "{i} of {n}", "obPathQ": "Where are you now?", "pathQuit": "I have already quit", "pathPlan": "I will quit on a set day", "pathCut": "I want to cut down first", "obPathQuitD": "I am already smoke-free and want to count the time", "obPathPlanD": "I will pick the day and count down to it", "obPathCutD": "Smoke a little less each day until quit day", "obPathErr": "Please choose one.", "obCutQ": "How much do you smoke a day now?", "obCutHint": "I will use this to work out how much you can smoke each day.", "cutTimesL": "How many times a day do you use it?", "cutLenL": "How many weeks will you cut down?", "cutWkL": "{n} wk", "cutPlanSum": "Quit day will be {d}", "obPlanQ": "When do you want to quit?", "obPlanHint": "Pick a day within a year. You will see how long is left.", "obPlanDateL": "Quit day", "obPlanErr": "Pick a day from tomorrow up to one year ahead.", "obPastErr": "Pick a day up to today.", "cutHead": "Cutting down", "cutBig": "Today you smoked {x} of {y}", "cutBarA": "Smoked {x} of {y}", "cutPlus": "+1 I smoked", "cutUndo": "Undo", "cutLogT": "Logged. Every cigarette you put off is a win.", "cutUndoT": "Undone.", "cutNextIn": "Next cigarette in {n} min.", "cutNextInH": "Next cigarette in {t}", "cutAt": "You have reached today's limit. Try to wait until tomorrow.", "cutOver": "Today was harder. Tomorrow is a new day.", "cutExt": "Extend the plan by a week", "cutExtT": "Plan extended by a week.", "cutSavedL": "You saved {e}", "cutDaysLeft": "{n} d. left until quit day", "cutTaskK": "This week's task", "cutTaskYes": "Done!", "cutTaskDone": "✓ Done this week", "cutTaskT": "Well done!", "cutTk_coffee": "This week – no cigarette with coffee", "cutTk_morning": "Put off the first cigarette of the day by 30 min.", "cutTk_drive": "Do not smoke while driving", "cutTk_meal": "Do not smoke right after a meal", "cutNrt": "Patches or gum help when cutting down – ask a pharmacist.", "cutNrtB": "Patches, gum, lozenges", "cutQDH": "Today is quit day!", "cutQDP": "You have come a long way. Now it is time to stop.", "cutGo": "I am quitting now", "cutPost": "Postpone a week", "cutGoT": "Great! From this moment we count your smoke-free time.", "cutPostT": "Quit day postponed by a week.", "cutHistH": "Your road to quitting", "cutHistP": "How much you smoked each day. The black mark is that day's limit.", "cutMsH": "Milestones start on quit day", "cutMsP": "While you cut down, you earn badges for logged cravings and weekly tasks.", "pathH": "My path", "pathChg": "Change path", "pathChgH": "Change path", "pathChgP": "Where are you now?", "pathNowPlan": "Quitting soon. Quit day: {d}", "pathNowCut": "Cutting down. Quit day: {d}", "pathQuitH": "Start being smoke-free now?", "pathQuitFromCut": "Your cut-down history stays. The smoke-free counter starts from this moment.", "pathQuitFromPlan": "Quit day becomes today and the smoke-free counter starts from this moment.", "pathQuitYes": "Yes, I quit now", "pathPlanWarn": "You have been smoke-free for {n}. Picking a future day stops this counter (your totals stay).", "pathPlanFromCut": "The cut-down plan will stop, the history stays.", "pathSaveYes": "Yes, change my path", "pathCutQuitH": "You are already smoke-free", "pathCutQuitP": "You are already smoke-free – cutting down is for people who still smoke. If you start, your smoke-free counter ({n}) will stop.", "pathCutStay": "Stay smoke-free", "pathCutGo": "Cut down anyway", "pathCutH": "Cut-down plan", "pathCutOk": "Start cutting down", "pathDoneT": "Path changed."});
 const tA=k=>L[k]??(LANG!=='lt'?I18N.en[k]:null)??I18N.lt[k];
 const hmF=ts=>new Intl.DateTimeFormat(LOC,{hour:'2-digit',minute:'2-digit'}).format(ts);
 const dF=ts=>new Intl.DateTimeFormat(LOC,{month:'long',day:'numeric'}).format(ts);
@@ -1772,61 +1864,134 @@ function icsFile(sum,desc,hh,mm,name){
   download(new Blob([ics],{type:'text/calendar'}),name);toast(t('icsT'));
 }
 
-/* cut-down */
-const LADDER=[20,12,6,3,0];
+/* cut-down path */
 const cutOn=()=>!!(S&&S.cut&&S.cut.on);
-const cutWeek=()=>Math.max(0,Math.floor((Date.now()-S.cut.start)/(7*D)));
-const cutWeeks=c=>c.vape?c.lad.length*c.ladW:Math.min(52,Math.max(1,Math.ceil(Math.log(1/c.base)/Math.log(1-c.pct/100))));
-const cutAllow=(w=cutWeek())=>Math.max(1,Math.round(S.cut.base*Math.pow(1-S.cut.pct/100,w)));
-const cutTodayL=()=>(S.cut.smoked||[]).filter(x=>x>=dayStart(0));
-const cutAwake=c=>((tmin(c.sleep)-tmin(c.wake)+1440)%1440)||960;
-function cutNextTs(){
-  const c=S.cut,td=cutTodayL(),w0=dayStart(0)+tmin(c.wake)*6e4;
-  if(c.vape)return Math.max(c.wait||0,0);
-  if(td.length>=cutAllow())return dayStart(1)+tmin(c.wake)*6e4;
-  const iv=cutAwake(c)/cutAllow()*6e4;
-  return Math.max(td.length?Math.max(...td)+iv:w0,c.wait||0);
+const dL=ts=>new Intl.DateTimeFormat(LOC,{dateStyle:'long'}).format(ts);
+const cutDayI=ts=>dnum(ts)-dnum(S.cut.start);
+const cutQD=()=>cutOn()&&dnum(Date.now())>=dnum(S.quit);
+const cutLimit=(i=cutDayI(Date.now()))=>{const c=S.cut,j=Math.min(Math.max(0,i),c.n0-1);return Math.max(1,Math.round(c.base*(1-j/c.n0)))};
+const cutCount=(i=cutDayI(Date.now()))=>S.cut.cigs.filter(x=>cutDayI(x)===i).length;
+const cutIv=()=>Math.max(1,Math.round(960/cutLimit()));
+function cutNextTs(){const l=S.cut.cigs[S.cut.cigs.length-1];return l&&l>=dayStart(0)?l+cutIv()*6e4:0}
+function cutNextText(){const nx=cutNextTs(),now=Date.now();if(!(nx&&now<nx))return '';const m=Math.ceil((nx-now)/6e4);return m>=60?t('cutNextInH',{t:left(nx-now)}):t('cutNextIn',{n:m})}
+function cutSaved(){
+  const c=S.cut,td=dnum(Date.now()),s0=dnum(c.start),cnt={};let sum=0;
+  c.cigs.forEach(x=>{const k=dnum(x);cnt[k]=(cnt[k]||0)+1});
+  for(let d=s0;d<td;d++)sum+=Math.max(0,c.base-(cnt[d]||0));
+  const n=new Date(),fr=Math.min(1,Math.max(0,(n.getHours()+n.getMinutes()/60-7)/16));
+  sum+=Math.max(0,c.base*fr-(cnt[td]||0));
+  return sum*daily()/c.base;
 }
-function cutMg(){const c=S.cut,i=Math.min(c.lad.length-1,Math.floor(cutWeek()/c.ladW));return [c.lad[i],c.lad[i+1],c.start+(i+1)*c.ladW*7*D]}
-function cutHTML(){
+const cutDaysLeft=()=>Math.max(0,dnum(S.quit)-dnum(Date.now()));
+function cutTask(){
+  const c=S.cut,w=Math.max(0,Math.floor(cutDayI(Date.now())/7));
+  if(!c.tasks[w]){
+    const fr={};S.log.forEach(e=>e.tags.forEach(g=>{fr[g]=(fr[g]||0)+1}));
+    const pref=Object.keys(TAG2T).filter(g=>fr[g]).sort((a,b)=>fr[b]-fr[a]).map(g=>TAG2T[g]);
+    const lst=[...new Set([...pref,...CUT_TASKS])],used=Object.values(c.tasks).map(x=>x.k);
+    c.tasks[w]={k:lst.find(x=>!used.includes(x))||lst[Object.keys(c.tasks).length%lst.length],done:0};save();
+  }
+  return [w,c.tasks[w]];
+}
+const mk=(k,o)=>{let r=esc(t(k,Object.fromEntries(Object.keys(o).map(n=>[n,`@@${n}@@`]))));for(const n in o)r=r.replace(`@@${n}@@`,`<span class="hl">${esc(o[n])}</span>`);return r};
+function cutMainHTML(){
+  const c=S.cut,n=cutCount(),lim=cutLimit(),over=n>lim;
+  let msg='';
+  if(over)msg=`<div class="cmsg"><p>${esc(t('cutOver'))}</p>${c.ext<2&&c.offer!==dkey(Date.now())?`<button class="btn alt" type="button" data-x="cutext">${esc(t('cutExt'))}</button>`:''}</div>`;
+  else if(n===lim)msg=`<div class="cmsg"><p>${esc(t('cutAt'))}</p></div>`;
+  return `<div class="cutmain" id="cutBox" data-day="${dnum(Date.now())}"><p class="scheer">${esc(t('cutHead'))}</p>
+  <h1 class="sbig cbig">${mk('cutBig',{x:num.format(n),y:num.format(lim)})}</h1>
+  <div class="track cbar" role="progressbar" aria-valuemin="0" aria-valuemax="${lim}" aria-valuenow="${Math.min(n,lim)}" aria-label="${esc(t('cutBarA',{x:n,y:lim}))}"><i class="${over?'over':''}" style="width:${Math.min(100,n/lim*100)}%"></i></div>
+  <button class="btn hot sbtn" type="button" data-x="cutplus">${esc(t('cutPlus'))}</button>
+  <div class="crow2"><p class="cnext" id="cutNext">${esc(cutNextText())}</p>${n?`<button class="lnk cundo" type="button" data-x="cutundo">${esc(t('cutUndo'))}</button>`:''}</div>${msg}
+  ${hasPrice()?`<p class="cs2">${mk('cutSavedL',{e:eur.format(cutSaved())})}</p>`:''}<p class="cs2 cdl">${esc(t('cutDaysLeft',{n:cutDaysLeft()}))}</p></div>`;
+}
+const cutHelpBtn=()=>`<button class="btn sbtn2 wide" type="button" data-act="sos">${esc(t('sHelp'))}</button>`;
+function cutTaskHTML(){
+  const [w,tk]=cutTask();
+  return `<div class="card ctask"><p class="kick">${esc(t('cutTaskK'))}</p><h3 style="margin:4px 0 12px">${esc(t('cutTk_'+tk.k))}</h3><button class="btn wide ${tk.done?'alt':'hot'}" type="button" data-x="cuttask" aria-pressed="${!!tk.done}">${esc(t(tk.done?'cutTaskDone':'cutTaskYes'))}</button></div>`;
+}
+const cutNrtHTML=()=>`<div class="card"><p style="margin:0 0 12px;font-weight:700">💊 ${esc(t('cutNrt'))}</p><button class="btn alt" type="button" data-tool="nrt">${esc(t('cutNrtB'))}</button></div>`;
+function cutSimpleHTML(){
+  return `<div class="shome cuth"><div class="stop"><button class="iconb langb" type="button" data-act="lang" aria-label="${esc(t('langAria'))}">${IC.globe}<span>${esc(t('langH'))}</span></button></div>${cutMainHTML()}${cutHelpBtn()}${sec(cutTaskHTML)}${cutNrtHTML()}<div class="sbtns"><button class="lnk smore" type="button" data-act="advanced">${esc(t('sMoreFn'))}</button>${bannersSimple()}</div></div>`;
+}
+function cutCardHTML(){
   if(!cutOn())return '';
+  return `<div class="card cutcard">${cutMainHTML()}</div>${sec(cutTaskHTML)}${cutNrtHTML()}`;
+}
+function cutQDHTML(){
   const c=S.cut;
-  if(Date.now()>=S.quit)return `<div class="card note"><h3>${esc(t('cutFinH'))}</h3><p>${esc(t('cutFinP'))}</p><button class="btn hot" data-x="cutfin">${esc(t('cutFinB'))}</button></div>`;
-  let h=`<div class="card" id="cutCard"><p class="kick">${esc(t('cutK',{w:cutWeek()+1,n:cutWeeks(c)}))}</p>`;
-  const td=cutTodayL().length;
-  if(c.vape){const [m,nx,at]=cutMg();h+=`<h3 style="margin:4px 0 6px">${esc(t('cutMg',{m}))}</h3><div class="chips">${c.lad.map(x=>`<span class="${x===m?'on':''}">${x}</span>`).join('')}</div><p class="muted small" style="margin:0">${esc(nx!=null?t('cutMgNext',{m:nx,d:dF(at)}):t('cutMgLast',{d:dF(S.quit)}))}</p><p class="cutn" id="cutNext" style="font-weight:900;margin:8px 0 0"></p><p class="muted small" style="margin:4px 0 0">${esc(t('cutTodayV',{a:td}))}</p>`}
-  else{const a=cutAllow();h+=`<p class="cutn" id="cutNext" style="font-weight:900;margin:4px 0 0"></p><p class="muted small" id="cutIn" style="margin:2px 0 0"></p><div class="dots">${[...Array(Math.min(a,30))].map((_,i)=>`<i class="${i<td?'on':''}"></i>`).join('')}</div><p class="muted small" style="margin:6px 0 0">${esc(t('cutToday',{a:td,b:a}))} · ${esc(t('cutQuit',{d:dF(S.quit)}))}</p>`}
-  h+=`<div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" data-x="cutwait">⏳ ${esc(t('cutWait'))}</button><button class="btn alt" data-x="cutlog">${esc(t(c.vape?'cutLogV':'cutLog'))}</button></div>${c.delays?`<p class="muted small" style="margin:8px 0 0">${esc(t('cutDelays',{n:c.delays}))}</p>`:''}</div>`;
-  return h;
+  return `<div class="${S.simple?'shome ':''}qd" id="cutQD"><div class="qdi" aria-hidden="true">🎉</div><h1 class="sbig cbig">${esc(t('cutQDH'))}</h1><p class="cs2">${esc(t('cutQDP'))}</p>${hasPrice()?`<p class="cs2">${mk('cutSavedL',{e:eur.format(cutSaved())})}</p>`:''}
+  <div class="sbtns"><button class="btn hot sbtn" type="button" data-x="cutgo">${esc(t('cutGo'))}</button>${c.post?'':`<button class="btn alt sbtn2" type="button" data-x="cutpost">${esc(t('cutPost'))}</button>`}<button class="btn sbtn2" type="button" data-act="sos">${esc(t('sHelp'))}</button></div></div>`;
+}
+function cutHistHTML(){
+  if(!S.cut||S.simple||(!S.cut.on&&!S.cut.cigs.length))return '';
+  const c=S.cut,t0=dnum(c.start),last=c.on?cutDayI(Date.now()):Math.max(0,dnum(c.fin||Date.now())-t0),cnt={};
+  c.cigs.forEach(x=>{const k=cutDayI(x);cnt[k]=(cnt[k]||0)+1});
+  const rows=[];for(let i=0;i<=last&&i<400;i++)rows.push([i,cnt[i]||0,cutLimit(i)]);
+  const mx=Math.max(c.base,...rows.map(r=>r[1]));
+  return `<details class="acc chist"><summary>${esc(t('cutHistH'))}</summary><div class="accb"><p class="muted small" style="margin:0 0 10px">${esc(t('cutHistP'))}</p>${rows.reverse().map(([i,n,l])=>{const d=new Date(c.start);d.setDate(d.getDate()+i);return `<div class="chr"><span>${esc(dF(+d))}</span><span class="chb"><i class="${n>l?'over':''}" style="width:${n/mx*100}%"></i><u style="inset-inline-start:${l/mx*100}%"></u></span><b>${n}/${l}</b></div>`}).join('')}</div></details>`;
 }
 function cutTick(){
-  const el=$('#cutNext');if(!el||!cutOn())return;
-  const c=S.cut,now=Date.now(),nx=cutNextTs(),inEl=$('#cutIn');
-  if(c.wait&&now>=c.wait&&!c.waitOk){c.waitOk=1;save();toast(t('cutWaitOk'))}
-  if(c.vape){el.textContent=c.wait&&now<c.wait?t('cutIn',{t:mmss(c.wait-now)}):'';return}
-  if(cutTodayL().length>=cutAllow()){el.textContent=t('cutLimit',{t:hmF(nx)});if(inEl)inEl.textContent='';return}
-  if(now<nx){el.textContent=t('cutNext',{t:hmF(nx)});if(inEl)inEl.textContent=t('cutIn',{t:mmss(nx-now)})}
-  else{el.textContent=t('cutNow');if(inEl)inEl.textContent=''}
+  if(!S||!cutOn())return;
+  if(cutQD()!==!!$('#cutQD')){show('home',1);return}
+  const b=$('#cutBox');if(b&&+b.dataset.day!==dnum(Date.now())){show('home',1);return}
+  const el=$('#cutNext');if(!el)return;
+  const x=cutNextText();if(el.textContent!==x)el.textContent=x;
 }
-function cutForm(){
-  const v=isV(),q=Date.now()>S.quit+H;
-  let h=(q?`<div class="card note"><h3 style="margin:0 0 6px">${esc(t('cutExH'))}</h3><p style="margin:0">${esc(t('cutExP',{n:simpleX(Date.now()-S.quit)}))}</p></div>`:'')+`<div class="card"><p>${esc(t('cutIntro'))}</p><p class="muted small" style="margin:0">${esc(t(v?'cutVapeHint':'cutHint'))}</p></div><div class="card" id="cutF">`;
-  if(v)h+=`<label>${esc(t('cutMgL'))}</label><div class="seg">${LADDER.slice(0,-1).map((m,i)=>`<input type="radio" name="cmg" id="cmg${m}" value="${i}"${i?'':' checked'}><label for="cmg${m}">${m}</label>`).join('')}</div><label>${esc(t('cutStepW'))}</label><div class="seg">${[1,2,3,4].map(n=>`<input type="radio" name="cw" id="cw${n}" value="${n}"${n===2?' checked':''}><label for="cw${n}">${esc(t('cutWk',{n}))}</label>`).join('')}</div>`;
-  else h+=`<label for="cBase">${esc(t('cutBase'))}</label><input id="cBase" type="text" inputmode="decimal" value="${fmtN(Math.round(S.perDay))}"><label>${esc(t('cutPct'))}</label><div class="seg">${[10,20,30,50].map(n=>`<input type="radio" name="cp" id="cp${n}" value="${n}"${n===20?' checked':''}><label for="cp${n}">−${n} %</label>`).join('')}</div><div class="grid2"><div><label for="cWake">${esc(t('cutWake'))}</label><input id="cWake" type="time" value="07:00"></div><div><label for="cSleep">${esc(t('cutSleep'))}</label><input id="cSleep" type="time" value="23:00"></div></div>`;
-  h+=`<p id="cutPrev" style="font-weight:800;margin:14px 0 0"></p><button class="btn hot wide" data-x="cutstart" style="margin-top:12px">${esc(t('cutStart'))}</button></div>`;
-  return h;
+/* path settings */
+const curPath=()=>cutOn()?'cut':S.quit>Date.now()?'plan':'quit';
+function fillPath(){
+  const e=$('#pathNow');if(!e||!S)return;
+  const p=curPath();
+  e.textContent=p==='cut'?t('pathNowCut',{d:dL(S.quit)}):p==='plan'?t('pathNowPlan',{d:dL(S.quit)}):t('nowK',{d:simpleX(Date.now()-S.quit)});
 }
-function cutRead(){
-  const v=isV(),c={on:1,start:dayStart(0),vape:v,smoked:[],delays:0};
-  if(v){const i=+(document.querySelector('input[name=cmg]:checked')||{value:0}).value;c.lad=LADDER.slice(i);c.ladW=+(document.querySelector('input[name=cw]:checked')||{value:2}).value}
-  else{c.base=Math.min(200,Math.max(1,Math.round(numv($('#cBase').value)||S.perDay)));c.pct=+(document.querySelector('input[name=cp]:checked')||{value:20}).value;c.wake=$('#cWake').value||'07:00';c.sleep=$('#cSleep').value||'23:00'}
-  return c;
+function openPathDlg(o){
+  $('#pdT').textContent=o.h;$('#pdBody').innerHTML=o.body;$('#pdErr').textContent='';
+  const b=$('#pdBtns');b.innerHTML='';
+  [[o.ok[0],'hot',()=>{const e=o.ok[1]();if(e)$('#pdErr').textContent=e;else closeDlg('#pathDlg')}],[t('cancel'),'alt',()=>closeDlg('#pathDlg')]].forEach(([l,c,f])=>{const x=document.createElement('button');x.type='button';x.className='btn '+c;x.textContent=l;x.onclick=f;b.append(x)});
+  openDlg('#pathDlg',o.focus);
 }
-function cutPrev(){const p=$('#cutPrev');if(!p)return;const c=cutRead(),n=cutWeeks(c);p.textContent=t('cutPlan',{d:dF(c.start+n*7*D),n})}
-function cutPlanHTML(){
-  const c=S.cut,n=cutWeeks(c),w=cutWeek();
-  let rows=c.vape?c.lad.map((m,i)=>[`${i*c.ladW+1}–${(i+1)*c.ladW}`,m+' mg/ml',Math.floor(w/c.ladW)===i]):[...Array(n)].map((_,i)=>[String(i+1),t('cutPerDay',{n:cutAllow(i)}),i===w]);
-  return `<div class="card"><h3>${esc(t('cutPlanH'))}</h3>${c.vape?'':`<p class="muted small">${esc(t('cutIv',{m:Math.round(cutAwake(c)/cutAllow())}))}</p>`}<div class="glist">${rows.map(r=>`<div class="${r[2]?'ok':''}"><span>${esc(t('cutWk',{n:r[0]}))}</span><b>${esc(r[1])}</b><span>${r[2]?'◀':''}</span></div>`).join('')}</div><p style="margin:12px 0 0;font-weight:800">${esc(t('cutQuit',{d:dF(S.quit)}))}</p><button class="btn alt" data-x="cutstop" style="margin-top:12px">${esc(t('cutStop'))}</button></div>`;
+document.addEventListener('change',e=>{if(e.target.name==='pdw'){const x=$('#pdS');if(x)x.textContent=t('cutPlanSum',{d:dL(cutEndTs(+e.target.value*7))})}});
+function pathChange(){
+  const p=curPath(),o=[['quit','pathQuit',goQuit],['plan','pathPlan',goPlan],['cut','pathCut',goCut]].filter(x=>x[0]!==p);
+  askConfirm({h:t('pathChgH'),p:t('pathChgP'),btns:[...o.map(([k,l,f])=>[t(l),'',f]),[t('cancel'),'alt',null]]});
+}
+function goQuit(){
+  const p=curPath();
+  askConfirm({h:t('pathQuitH'),p:t(p==='cut'?'pathQuitFromCut':'pathQuitFromPlan'),btns:[[t('cancel'),'',null],[t('pathQuitYes'),'hot',()=>{
+    if(S.cut&&S.cut.on){S.cut.on=0;S.cut.fin=Date.now()}
+    S.quit=Date.now();S.seen=null;save();show('home');toast(t('pathDoneT'))}]]});
+}
+function goPlan(){
+  const p=curPath(),now=Date.now(),was=p==='quit'&&S.quit<now-6e4;
+  const warn=was?t('pathPlanWarn',{n:simpleX(now-S.quit)}):p==='cut'?t('pathPlanFromCut'):'';
+  openPathDlg({h:t('pathPlan'),focus:'#pdDate',body:`${warn?`<p style="margin:0 0 4px;font-weight:700">${esc(warn)}</p>`:''}<label for="pdDate">${esc(t('obPlanDateL'))}</label><input id="pdDate" type="date" min="${dkey(now+D)}" max="${dkey(now+365*D)}">`,
+    ok:[t('pathSaveYes'),()=>{
+      const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec($('#pdDate').value);if(!m)return t('eDate');
+      const d=new Date(+m[1],+m[2]-1,+m[3],8,0,0,0);
+      if(dkey(+d)<=dkey(Date.now())||+d>Date.now()+366*D)return t('obPlanErr');
+      if(was)S.resets.push({from:S.quit,to:now});
+      if(S.cut&&S.cut.on){S.cut.on=0;S.cut.fin=now}
+      S.quit=+d;S.seen=null;save();show('home');toast(t('pathDoneT'));
+    }]});
+}
+function goCut(){
+  const p=curPath(),now=Date.now(),was=p==='quit'&&S.quit<now-6e4;
+  const go=()=>{
+    const vp=S.type==='vape';
+    openPathDlg({h:t('pathCutH'),focus:'#pdBase',body:`<label for="pdBase">${esc(vp?t('cutTimesL'):TYPES[S.type].per)}</label><input id="pdBase" type="text" inputmode="decimal" autocomplete="off" value="${vp?20:Math.max(1,Math.round(S.perDay))}"><label id="pdwL">${esc(t('cutLenL'))}</label>${weeksSeg('pdw',4)}<p class="muted obhint" id="pdS">${esc(t('cutPlanSum',{d:dL(cutEndTs(28))}))}</p>`,
+      ok:[t('pathCutOk'),()=>{
+        const b=numv($('#pdBase').value);if(!Number.isFinite(b)||b<1||b>200)return t('eRange',{a:'1',b:'200'});
+        const n=+(document.querySelector('input[name=pdw]:checked')||{value:4}).value*7;
+        if(was)S.resets.push({from:S.quit,to:now});
+        S.cut={v:2,on:1,start:+dayStart(0),base:Math.round(b),n0:n,cigs:[],ext:0,post:0,fin:0,offer:'',tasks:{}};
+        if(!vp)S.perDay=Math.min(200,Math.round(b));
+        S.quit=cutEndTs(n);S.seen=null;save();show('home');toast(t('pathDoneT'));
+      }]});
+  };
+  if(was)askConfirm({h:t('pathCutQuitH'),p:t('pathCutQuitP',{n:simpleX(now-S.quit)}),btns:[[t('pathCutStay'),'hot',null],[t('pathCutGo'),'alt',go]]});
+  else go();
 }
 
 /* course */
@@ -2071,14 +2236,13 @@ function mtRun(cnt){
 }
 
 /* tools overlay */
-const TOOLS=[['cut','📉'],['course','🎓'],['nrt','💊'],['wt','⚖️'],['hk','❤️'],['cal','📅'],['mt','⛰️']];
+const TOOLS=[['course','🎓'],['nrt','💊'],['wt','⚖️'],['hk','❤️'],['cal','📅'],['mt','⛰️']];
 let curTool=null;
 function toolsHTML(){return `<div class="card"><p class="kick">${esc(t('toolsK'))}</p><div class="tgrid">${TOOLS.map(([k,i])=>`<button type="button" data-tool="${k}"><span aria-hidden="true">${i}</span>${esc(t('tl_'+k))}</button>`).join('')}</div></div>`}
 function renderTool(){try{renderTool0()}catch(e){console.error('tool error',e);$('#toolB').innerHTML='<div class="card"><p>⚠️ '+esc(t('renderErr'))+'</p></div>'}}
 function renderTool0(){
   const k=curTool;$('#toolT').textContent=t('tl_'+k);
-  if(k==='cut'){$('#toolB').innerHTML=cutOn()&&Date.now()<S.quit?cutHTML()+cutPlanHTML():cutForm();cutPrev();cutTick()}
-  else if(k==='course')courseTool();
+  if(k==='course')courseTool();
   else if(k==='nrt')nrtTool();
   else if(k==='wt')wtTool();
   else if(k==='hk')hkTool();
@@ -2091,7 +2255,6 @@ $('#toolX').onclick=closeTool;
 const reTool=()=>{const y=$('#tool').scrollTop;renderTool();$('#tool').scrollTop=y};
 document.addEventListener('change',e=>{
   const g=e.target;
-  if(g.closest('#cutF'))cutPrev();
   if(g.name==='hkm'){hkM=g.value;hkShow()}
   if(g.id==='nK')$('#nS').placeholder=tA('nrtStrPh')[g.value]||'';
   if(g.id==='nPT'){nrt().patchT=g.value||'08:00';save()}
@@ -2104,13 +2267,13 @@ document.addEventListener('click',e=>{
   if(ls&&curTool==='course'){crsI=+ls.dataset.les;courseTool();$('#tool').scrollTop=0;return}
   const a=tg.closest('[data-x]');if(!a||!S)return;
   const k=a.dataset.x,home=()=>{if(curTool)reTool();else show('home',1)};
-  if(k==='cutstart'){const c=cutRead(),n=cutWeeks(c),now=Date.now(),was=now>S.quit+H;
-    const go2=()=>{if(was&&S.quit<now)S.resets.push({from:S.quit,to:now});S.cut=c;S.quit=c.start+n*7*D;S.seen=null;save();toast(t('cutStartT'));closeTool()};
-    if(was)askConfirm({h:t('cutConfH'),p:t('cutConfP',{n:simpleX(now-S.quit)}),btns:[[t('cancel'),'',null],[t('cutConfYes'),'hot',go2]]});else go2()}
-  else if(k==='cutstop'){S.cut.on=0;save();toast(t('cutStopT'));reTool()}
-  else if(k==='cutfin'){S.cut.on=0;S.seen=null;save();confetti();show('home',1)}
-  else if(k==='cutwait'){const c=S.cut;c.wait=Math.max(Date.now(),c.wait||0,c.vape?0:Math.min(cutNextTs(),Date.now()+3*H))+5*6e4;c.waitOk=0;c.delays=(c.delays||0)+1;save();home();checkBadges()}
-  else if(k==='cutlog'){const c=S.cut;c.smoked=(c.smoked||[]).filter(x=>x>Date.now()-60*D);c.smoked.push(Date.now());c.wait=0;save();home();if(!c.vape)toast(cutTodayL().length>cutAllow()?t('cutLogOver'):t('cutLogT',{t:hmF(cutNextTs())}))}
+  if(k==='cutplus'){const c=S.cut;c.cigs.push(Date.now());if(c.cigs.length>3000)c.cigs.shift();save();show('home',1);toast(t('cutLogT'))}
+  else if(k==='cutundo'){const c=S.cut,i=c.cigs.length-1;if(i>=0&&c.cigs[i]>=dayStart(0)){c.cigs.pop();save();show('home',1);toast(t('cutUndoT'))}}
+  else if(k==='cutext'){const c=S.cut;if(c.ext<2){c.ext++;S.quit+=7*D;c.offer=dkey(Date.now());save();show('home',1);toast(t('cutExtT'))}}
+  else if(k==='cuttask'){const [w,tk]=cutTask();tk.done=tk.done?0:1;save();show('home',1);if(tk.done){toast(t('cutTaskT'));checkBadges()}}
+  else if(k==='cutgo'){const c=S.cut;c.on=0;c.fin=Date.now();S.quit=Date.now();S.seen=null;save();confetti();show('home');toast(t('cutGoT'))}
+  else if(k==='cutpost'){const c=S.cut;if(!c.post){c.post=1;S.quit+=7*D;save();show('home');toast(t('cutPostT'))}}
+  else if(k==='pathchg')pathChange();
   else if(k==='crsdone'){const d=S.course.done;if(d[crsI])delete d[crsI];else{d[crsI]=Date.now();toast(t('crsDoneT'));if(crsDone()>=30){confetti();toast(t('crsDoneAll'))}}save();courseTool()}
   else if(k==='crslist'){crsI=null;courseTool();$('#tool').scrollTop=0}
   else if(k==='frprompt'){openFrForm()}
@@ -2127,7 +2290,7 @@ document.addEventListener('click',e=>{
   else if(k==='mtre')mtTool();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#tool').hidden&&$('#langDlg').hidden)closeTool()});
-setInterval(()=>{if(S&&document.visibilityState==='visible'&&(view==='home'||curTool==='cut'))cutTick()},1000);
+setInterval(()=>{if(S&&document.visibilityState==='visible'&&view==='home'&&$('#v-home')&&!$('#v-home').hidden)cutTick()},1000);
 
 document.addEventListener('visibilitychange',()=>{if(S&&document.visibilityState==='visible'&&view!=='set'&&$('#sos').hidden)show(view,1)});
 
