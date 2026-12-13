@@ -658,6 +658,7 @@ body.cutmode #outSeg,body.cutmode #logDlg label:has(+#outSeg){display:none}
         <div class="ball" id="ball"><div><div class="phase" id="phase"></div><div class="pcount" id="pcount"></div></div></div>
       </div>
       <div class="row" style="justify-content:center;margin-top:6px"><button class="btn alt" id="sndB" type="button" role="switch" aria-checked="false" data-i18n-aria="sndAria"></button><label class="sw" id="vibW"><input type="checkbox" id="vibC"><span data-i18n="vibL"></span></label></div>
+      <p class="muted small" id="vibHint" hidden data-i18n="vibHintIos" style="text-align:center;margin:4px 0 0"></p>
     </div>
     <div id="sp-surf" role="tabpanel" hidden>
       <p class="muted" data-i18n="surfIntro"></p><div class="card surf"><div class="dots" id="surfDots"></div><p class="kick" id="surfN" style="margin-top:12px"></p><h3 id="surfH"></h3><p id="surfP"></p>
@@ -1665,7 +1666,7 @@ function openSos(){
   sosStart=Date.now();openDlg('#sos','#sosX');setTab('breath');swRender();
   clearInterval(sosT);setTimeout(sosTick,60);sosT=setInterval(sosTick,250);
 }
-function closeSos(ok){sosSave(ok);clearInterval(sosT);sosT=null;stopPop();sndStop();if(canVib&&S.vib)vib(0);closeDlg('#sos');checkBadges()}
+function closeSos(ok){sosSave(ok);clearInterval(sosT);sosT=null;stopPop();sndStop();if(canVibN&&S.vib)vib(0);closeDlg('#sos');checkBadges()}
 $('#sosfab').onclick=openSos;
 $('#sosX').onclick=()=>closeSos();
 $('#sosDone').onclick=()=>{
@@ -1852,6 +1853,9 @@ Object.assign(I18N.en,{"lifeD": "Smoke-free in total: {d}", "cutExP": "You have 
 /* ---------- v9: reduction path ---------- */
 Object.assign(I18N.lt,{"obStepN": "{i} iš {n}", "obPathQ": "Kur tu dabar?", "pathQuit": "Jau mečiau", "pathPlan": "Mesiu konkrečią dieną", "pathCut": "Noriu pirmiausia sumažinti", "obPathQuitD": "Jau nerūkau ir noriu matyti, kiek laiko išlaikau", "obPathPlanD": "Pasirinksiu dieną ir lauksiu jos", "obPathCutD": "Kasdien rūkysiu vis mažiau, kol ateis metimo diena", "obPathErr": "Pasirink vieną variantą.", "obCutQ": "Kiek dabar rūkai per dieną?", "obCutHint": "Pagal tai paskaičiuosiu, kiek galima rūkyti kiekvieną dieną.", "cutTimesL": "Kiek kartų per dieną naudoji?", "cutLenL": "Kiek savaičių mažinsi?", "cutWkL": "{n} sav.", "cutPlanSum": "Metimo diena bus {d}", "obPlanQ": "Kada nori mesti rūkyti?", "obPlanHint": "Pasirink dieną ne vėliau kaip po metų. Iki tos dienos matysi, kiek liko.", "obPlanDateL": "Metimo diena", "obPlanErr": "Pasirink dieną nuo rytojaus iki metų.", "obPastErr": "Pasirink dieną iki šiandien.", "cutHead": "Mažinu rūkymą", "cutBig": "Šiandien surūkei {x} iš {y}", "cutBarA": "Surūkyta {x} iš {y}", "cutPlus": "+1 Surūkiau", "cutUndo": "Atšaukti", "cutLogT": "Užrašyta. Kiekviena atidėta cigaretė – laimėjimas.", "cutUndoT": "Atšaukta.", "cutNextIn": "Kita cigaretė – po {n} min.", "cutNextInH": "Kita cigaretė – po {t}", "cutAt": "Šiandienos riba pasiekta. Pabandyk palaukti iki rytojaus.", "cutOver": "Šiandien buvo sunkiau. Rytoj – nauja diena.", "cutExt": "Pratęsti planą savaite", "cutExtT": "Planas pratęstas savaite.", "cutSavedL": "Sutaupei {e}", "cutDaysLeft": "Iki metimo dienos liko {n} d.", "cutTaskK": "Šios savaitės užduotis", "cutTaskYes": "Pavyko!", "cutTaskDone": "✓ Šią savaitę pavyko", "cutTaskT": "Šaunuolis!", "cutTk_coffee": "Šią savaitę – be cigaretės prie kavos", "cutTk_morning": "Pirmą cigaretę ryte atidėk 30 min.", "cutTk_drive": "Nerūkyk vairuodamas", "cutTk_meal": "Nerūkyk iškart po valgio", "cutNrt": "Pleistrai ar gumos padeda mažinant – pasitark su vaistininku.", "cutNrtB": "Pleistrai, gumos, pastilės", "cutQDH": "Šiandien – metimo diena!", "cutQDP": "Nuėjai ilgą kelią. Dabar – laikas nerūkyti.", "cutGo": "Pradedu nerūkyti", "cutPost": "Atidėti savaitę", "cutGoT": "Puiku! Nuo šios akimirkos skaičiuojame, kiek nerūkai.", "cutPostT": "Metimo diena atidėta savaitei.", "cutHistH": "Tavo kelias iki metimo", "cutHistP": "Kiek surūkei kiekvieną dieną. Juoda žymė – tos dienos riba.", "cutMsH": "Etapai prasidės metimo dieną", "cutMsP": "Kol mažini, pasiekimus gausi už užrašytus norus ir savaitės užduotis.", "pathH": "Mano kelias", "pathChg": "Keisti kelią", "pathChgH": "Keisti kelią", "pathChgP": "Kur dabar esi?", "pathNowPlan": "Mesiu rūkyti. Metimo diena: {d}", "pathNowCut": "Mažinu rūkymą. Metimo diena: {d}", "pathQuitH": "Pradėti nerūkyti dabar?", "pathQuitFromCut": "Mažinimo istorija liks. Skaitiklis „Nerūkai jau“ prasidės nuo šios akimirkos.", "pathQuitFromPlan": "Metimo diena taps šiandien, o skaitiklis „Nerūkai jau“ prasidės nuo šios akimirkos.", "pathQuitYes": "Taip, metu dabar", "pathPlanWarn": "Tu jau nerūkai {n}. Pasirinkus būsimą dieną šis skaitiklis sustos (bendri rezultatai liks).", "pathPlanFromCut": "Mažinimo planas bus sustabdytas, istorija liks.", "pathSaveYes": "Taip, keičiu kelią", "pathCutQuitH": "Tu jau nerūkai", "pathCutQuitP": "Tu jau nerūkai – mažinimas skirtas tiems, kas dar rūko. Jei pradėsi mažinti, skaitiklis „Nerūkai jau“ ({n}) sustos.", "pathCutStay": "Liekam nerūkantys", "pathCutGo": "Vis tiek mažinti", "pathCutH": "Mažinimo planas", "pathCutOk": "Pradėti mažinti", "pathDoneT": "Kelias pakeistas."});
 Object.assign(I18N.en,{"obStepN": "{i} of {n}", "obPathQ": "Where are you now?", "pathQuit": "I have already quit", "pathPlan": "I will quit on a set day", "pathCut": "I want to cut down first", "obPathQuitD": "I am already smoke-free and want to count the time", "obPathPlanD": "I will pick the day and count down to it", "obPathCutD": "Smoke a little less each day until quit day", "obPathErr": "Please choose one.", "obCutQ": "How much do you smoke a day now?", "obCutHint": "I will use this to work out how much you can smoke each day.", "cutTimesL": "How many times a day do you use it?", "cutLenL": "How many weeks will you cut down?", "cutWkL": "{n} wk", "cutPlanSum": "Quit day will be {d}", "obPlanQ": "When do you want to quit?", "obPlanHint": "Pick a day within a year. You will see how long is left.", "obPlanDateL": "Quit day", "obPlanErr": "Pick a day from tomorrow up to one year ahead.", "obPastErr": "Pick a day up to today.", "cutHead": "Cutting down", "cutBig": "Today you smoked {x} of {y}", "cutBarA": "Smoked {x} of {y}", "cutPlus": "+1 I smoked", "cutUndo": "Undo", "cutLogT": "Logged. Every cigarette you put off is a win.", "cutUndoT": "Undone.", "cutNextIn": "Next cigarette in {n} min.", "cutNextInH": "Next cigarette in {t}", "cutAt": "You have reached today's limit. Try to wait until tomorrow.", "cutOver": "Today was harder. Tomorrow is a new day.", "cutExt": "Extend the plan by a week", "cutExtT": "Plan extended by a week.", "cutSavedL": "You saved {e}", "cutDaysLeft": "{n} d. left until quit day", "cutTaskK": "This week's task", "cutTaskYes": "Done!", "cutTaskDone": "✓ Done this week", "cutTaskT": "Well done!", "cutTk_coffee": "This week – no cigarette with coffee", "cutTk_morning": "Put off the first cigarette of the day by 30 min.", "cutTk_drive": "Do not smoke while driving", "cutTk_meal": "Do not smoke right after a meal", "cutNrt": "Patches or gum help when cutting down – ask a pharmacist.", "cutNrtB": "Patches, gum, lozenges", "cutQDH": "Today is quit day!", "cutQDP": "You have come a long way. Now it is time to stop.", "cutGo": "I am quitting now", "cutPost": "Postpone a week", "cutGoT": "Great! From this moment we count your smoke-free time.", "cutPostT": "Quit day postponed by a week.", "cutHistH": "Your road to quitting", "cutHistP": "How much you smoked each day. The black mark is that day's limit.", "cutMsH": "Milestones start on quit day", "cutMsP": "While you cut down, you earn badges for logged cravings and weekly tasks.", "pathH": "My path", "pathChg": "Change path", "pathChgH": "Change path", "pathChgP": "Where are you now?", "pathNowPlan": "Quitting soon. Quit day: {d}", "pathNowCut": "Cutting down. Quit day: {d}", "pathQuitH": "Start being smoke-free now?", "pathQuitFromCut": "Your cut-down history stays. The smoke-free counter starts from this moment.", "pathQuitFromPlan": "Quit day becomes today and the smoke-free counter starts from this moment.", "pathQuitYes": "Yes, I quit now", "pathPlanWarn": "You have been smoke-free for {n}. Picking a future day stops this counter (your totals stay).", "pathPlanFromCut": "The cut-down plan will stop, the history stays.", "pathSaveYes": "Yes, change my path", "pathCutQuitH": "You are already smoke-free", "pathCutQuitP": "You are already smoke-free – cutting down is for people who still smoke. If you start, your smoke-free counter ({n}) will stop.", "pathCutStay": "Stay smoke-free", "pathCutGo": "Cut down anyway", "pathCutH": "Cut-down plan", "pathCutOk": "Start cutting down", "pathDoneT": "Path changed."});
+/* ---------- v10 ---------- */
+Object.assign(I18N.lt,{"vibHintIos": "iPhone: trumpi tuktelėjimai įkvepiant ir iškvepiant (veikia iOS 18 ir naujesnėse)", "cutReadyB": "Esu pasiruošęs – metu dabar", "cutReadyH": "Metu nuo dabar?", "cutReadyP": "Laikmatis „Nerūkai jau…“ prasidės dabar. Tavo mažinimo istorija išliks.", "cutReadyYes": "Taip, metu", "cutReadyNo": "Ne, dar mažinu", "cutReadyT": "Sveikinu! Sprendimas priimtas – nuo šiol skaičiuojame, kiek nerūkai. Tu gali! 🎉"});
+Object.assign(I18N.en,{"vibHintIos": "iPhone: short taps as you breathe in and out (works on iOS 18 and newer)", "cutReadyB": "I'm ready – I quit now", "cutReadyH": "Quit from now on?", "cutReadyP": "The \"Smoke-free for…\" timer will start now. Your cut-down history stays.", "cutReadyYes": "Yes, I quit", "cutReadyNo": "No, still cutting down", "cutReadyT": "Congratulations! Decision made – from now on we count your smoke-free time. You can do it! 🎉"});
 const tA=k=>L[k]??(LANG!=='lt'?I18N.en[k]:null)??I18N.lt[k];
 const hmF=ts=>new Intl.DateTimeFormat(LOC,{hour:'2-digit',minute:'2-digit'}).format(ts);
 const dF=ts=>new Intl.DateTimeFormat(LOC,{month:'long',day:'numeric'}).format(ts);
@@ -1906,6 +1910,7 @@ function cutMainHTML(){
   <div class="crow2"><p class="cnext" id="cutNext">${esc(cutNextText())}</p>${n?`<button class="lnk cundo" type="button" data-x="cutundo">${esc(t('cutUndo'))}</button>`:''}</div>${msg}
   ${hasPrice()?`<p class="cs2">${mk('cutSavedL',{e:eur.format(cutSaved())})}</p>`:''}<p class="cs2 cdl">${esc(t('cutDaysLeft',{n:cutDaysLeft()}))}</p></div>`;
 }
+const cutReadyBtn=()=>`<button class="btn alt wide cutready" type="button" data-x="cutready" style="margin-top:12px">${esc(t('cutReadyB'))}</button>`;
 const cutHelpBtn=()=>`<button class="btn sbtn2 wide" type="button" data-act="sos">${esc(t('sHelp'))}</button>`;
 function cutTaskHTML(){
   const [w,tk]=cutTask();
@@ -1913,11 +1918,11 @@ function cutTaskHTML(){
 }
 const cutNrtHTML=()=>`<div class="card"><p style="margin:0 0 12px;font-weight:700">💊 ${esc(t('cutNrt'))}</p><button class="btn alt" type="button" data-tool="nrt">${esc(t('cutNrtB'))}</button></div>`;
 function cutSimpleHTML(){
-  return `<div class="shome cuth"><div class="stop"><button class="iconb langb" type="button" data-act="lang" aria-label="${esc(t('langAria'))}">${IC.globe}<span>${esc(t('langH'))}</span></button></div>${cutMainHTML()}${cutHelpBtn()}${sec(cutTaskHTML)}${cutNrtHTML()}<div class="sbtns"><button class="lnk smore" type="button" data-act="advanced">${esc(t('sMoreFn'))}</button>${bannersSimple()}</div></div>`;
+  return `<div class="shome cuth"><div class="stop"><button class="iconb langb" type="button" data-act="lang" aria-label="${esc(t('langAria'))}">${IC.globe}<span>${esc(t('langH'))}</span></button></div>${cutMainHTML()}${cutReadyBtn()}${cutHelpBtn()}${sec(cutTaskHTML)}${cutNrtHTML()}<div class="sbtns"><button class="lnk smore" type="button" data-act="advanced">${esc(t('sMoreFn'))}</button>${bannersSimple()}</div></div>`;
 }
 function cutCardHTML(){
   if(!cutOn())return '';
-  return `<div class="card cutcard">${cutMainHTML()}</div>${sec(cutTaskHTML)}${cutNrtHTML()}`;
+  return `<div class="card cutcard">${cutMainHTML()}</div>${cutReadyBtn()}${sec(cutTaskHTML)}${cutNrtHTML()}`;
 }
 function cutQDHTML(){
   const c=S.cut;
@@ -2046,7 +2051,7 @@ $('#acc-friend').addEventListener('input',()=>{$('#frOk').textContent=''});
 
 /* sound & vibration */
 let AC=null,snd=null;
-const canVib=typeof navigator.vibrate==='function',vib=x=>{const u=navigator.userActivation;if(u&&!u.hasBeenActive)return;try{navigator.vibrate(x)}catch(e){}};
+const canVibN=typeof navigator.vibrate==='function',vib=x=>{const u=navigator.userActivation;if(u&&!u.hasBeenActive)return;try{navigator.vibrate(x)}catch(e){}};
 function sndStart(){
   try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
     const sr=AC.sampleRate,len=sr*8,buf=AC.createBuffer(1,len,sr),d=buf.getChannelData(0);let l=0;
@@ -2063,12 +2068,31 @@ function sndStart(){
 function sndStop(){if(!snd)return;const s=snd;snd=null;try{const n=AC.currentTime;s.g.gain.cancelScheduledValues(n);s.g.gain.setValueAtTime(s.g.gain.value,n);s.g.gain.linearRampToValueAtTime(0,n+.6);setTimeout(()=>{try{s.src.stop();s.lfo.stop()}catch(e){}},700)}catch(e){}sndBtn()}
 function sndBtn(){const b=$('#sndB');if(b){b.textContent=t(snd?'sndOff':'sndOn');b.setAttribute('aria-checked',!!snd)}}
 $('#sndB').onclick=()=>{if(snd){sndStop();toast(t('sndOffT'))}else{sndStart();if(snd)toast(t('sndOnT'))}};
-$('#vibW').hidden=!canVib;
-$('#vibC').onchange=e=>{S.vib=e.target.checked;save();if(S.vib)vib(30)};
+/* iOS 18+ haptic: programmatically toggling a hidden <input switch> via its label makes Safari play a system tap */
+let iosH=!canVibN&&isIOS;
+let canVib=canVibN||iosH,hapLbl=null;
+function hapTap(){
+  try{
+    if(!hapLbl){
+      const w=document.createElement('div');w.setAttribute('aria-hidden','true');w.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.id='hapSw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');
+      const l=document.createElement('label');l.htmlFor='hapSw';l.setAttribute('aria-hidden','true');
+      w.append(i,l);document.body.append(w);hapLbl=l;
+    }
+    const ae=document.activeElement,sx=scrollX,sy=scrollY;hapLbl.click();
+    if(document.activeElement!==ae){hapLbl.previousSibling.blur();if(ae&&ae!==document.body&&ae.focus)ae.focus({preventScroll:true})}
+    if(scrollX!==sx||scrollY!==sy)scrollTo(sx,sy);
+  }catch(e){}
+}
+function haptic(x){if(canVibN)vib(x);else if(iosH)hapTap()}
+function vibInit(){canVib=canVibN||iosH;$('#vibW').hidden=!canVib;$('#vibHint').hidden=!iosH}
+vibInit();
+$('#vibC').onchange=e=>{S.vib=e.target.checked;save();if(S.vib)haptic(30)};
 function vibPh(i){
   if(!canVib||!S||!S.vib)return;
   const ph=PATS0[pat][i],n=ph[1],k=ph[0];
-  vib(k==='hold'?[25]:[].concat(...[...Array(n)].map(()=>k==='in'?[90,910]:[35,965])));
+  if(canVibN)vib(k==='hold'?[25]:[].concat(...[...Array(n)].map(()=>k==='in'?[90,910]:[35,965])));
+  else{hapTap();if(k==='hold')setTimeout(()=>{if(S&&S.vib&&sosT)hapTap()},160)}
 }
 
 /* NRT */
@@ -2272,6 +2296,7 @@ document.addEventListener('click',e=>{
   else if(k==='cutext'){const c=S.cut;if(c.ext<2){c.ext++;S.quit+=7*D;c.offer=dkey(Date.now());save();show('home',1);toast(t('cutExtT'))}}
   else if(k==='cuttask'){const [w,tk]=cutTask();tk.done=tk.done?0:1;save();show('home',1);if(tk.done){toast(t('cutTaskT'));checkBadges()}}
   else if(k==='cutgo'){const c=S.cut;c.on=0;c.fin=Date.now();S.quit=Date.now();S.seen=null;save();confetti();show('home');toast(t('cutGoT'))}
+  else if(k==='cutready')askConfirm({h:t('cutReadyH'),p:t('cutReadyP'),btns:[[t('cutReadyYes'),'hot',()=>{const c=S.cut;if(!c||!c.on)return;c.on=0;c.fin=Date.now();S.quit=Date.now();S.seen=null;save();confetti();show('home');toast(t('cutReadyT'))}],[t('cutReadyNo'),'alt',null]]});
   else if(k==='cutpost'){const c=S.cut;if(!c.post){c.post=1;S.quit+=7*D;save();show('home');toast(t('cutPostT'))}}
   else if(k==='pathchg')pathChange();
   else if(k==='crsdone'){const d=S.course.done;if(d[crsI])delete d[crsI];else{d[crsI]=Date.now();toast(t('crsDoneT'));if(crsDone()>=30){confetti();toast(t('crsDoneAll'))}}save();courseTool()}
